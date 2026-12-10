@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<title>拡大でつながるりんご</title>
+<meta name="description" content="りんごを10 cmの姿から、皮の細胞・色素の分子・炭素の原子・原子核・陽子まで6つの段で拡大していく理科の模型。光（太陽・夕日・電球・白いLED・緑の光・赤の光）とりんご（赤・青・黄）を選ぶと、波長ごとの掛け算で皮の色を計算し直し、撮影スタジオに置いた立体のりんごに描く。色は電子の層まで、重さは原子核とクォークで決まることを段ごとの札で示す、図鑑の見開きのようなページ。">
+<style>
+/* VOICE   理科の図鑑。落ち着いた写真と、拡大の段の帯
+   IDEA    撮影スタジオのりんごの写真から、顕微鏡・分子模型・原子の図へ寄っていく図鑑の見開き
+   PICTURE 4:3 のスタジオ写真（WebGL で描くりんご）。拡大すると皮の断面・分子・原子・原子核・陽子の図に入れかわる
+   COLOUR  白い紙と墨色の字、りんごの赤が主、葉の緑が補い、スタジオの帯は夜のすみれ色
+   TYPE    端末の丸ゴシック系だけ（外から読まない）
+   LAYOUT  PC は写真と操作を横に、スマホは 題→写真→段の名前→説明→操作。下に段の帯・色の掛け算・正直な注 */
+:root{color-scheme:light dark;--bg:#fff;--ink:#1c1620;--sub:#5d5466;--card:#f8f4f6;--line:#e4dce3;--red:#c4122f;--leaf:#3a7a2b;
+  --studio:#1b1623;--sink:#f4eff8;--ssub:#c9bfd6;--sbtn:#2b2337;--sbtn2:#3d3250;--acc:#ff7088;
+  --font:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#120f16;--ink:#f1ecf5;--sub:#b9aec5;--card:#1d1823;--line:#352d3d;--red:#ff6178;--leaf:#83c96f}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:#120f16;--ink:#f1ecf5;--sub:#b9aec5;--card:#1d1823;--line:#352d3d;--red:#ff6178;--leaf:#83c96f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);overflow-x:clip}
+header{max-width:1240px;margin:auto;padding:16px max(4vw,16px) 12px}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.1;margin:0 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.lead{margin:0;color:var(--sub);max-width:46em}
+.studio{background:var(--studio);color:var(--sink);padding:12px max(3vw,16px) 20px}
+.sgrid{max-width:1100px;margin:auto;display:grid;gap:14px 24px}
+.view{width:min(100%,700px,calc((100vh - 250px) * 4 / 3));justify-self:center}
+@supports (height:100svh){.view{width:min(100%,700px,calc((100svh - 250px) * 4 / 3))}}
+@media (orientation:landscape) and (max-height:520px){.view{width:min(100%,calc((100svh - 120px) * 4 / 3))}}
+@media (min-width:760px){.sgrid{grid-template-columns:minmax(0,1fr) minmax(250px,320px);align-items:start}}
+.stage{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#3a3444;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.stage:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.stage canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#cv{visibility:hidden}
+.hint{position:absolute;left:10px;bottom:10px;margin:0;padding:3px 12px;border-radius:999px;background:rgba(20,15,28,.66);color:#f4eff8;font-size:14px;pointer-events:none}
+.hint[hidden]{display:none}
+.zbar{display:flex;align-items:center;gap:10px;margin-top:10px}
+.zbar button{min-height:48px;min-width:48px;padding:0 16px;border:0;border-radius:999px;background:var(--sbtn);color:var(--sink);font:700 16px var(--font);display:flex;align-items:center;gap:6px;cursor:pointer}
+.zbar button:disabled{opacity:.4;cursor:default}
+.zbar svg{width:20px;height:20px;fill:currentColor}
+.lvname{flex:1;text-align:center;line-height:1.25}
+.lvname b{display:block;font-size:20px}
+.lvname span{color:var(--ssub);font-size:15px;font-variant-numeric:tabular-nums}
+.cap{margin:10px 0 0;font-size:16px;line-height:1.6;min-height:4.9em;text-wrap:pretty}
+@media (max-width:600px){.cap{min-height:8.1em}}
+.ph{font-size:16px;margin:4px 0 6px;color:var(--ssub)}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+@media (min-width:760px){.lights{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opt,.tog{min-height:44px;border:0;border-radius:10px;background:var(--sbtn);color:var(--sink);font:700 15px/1.25 var(--font);display:flex;align-items:center;gap:8px;padding:6px 10px;text-align:left;cursor:pointer}
+.opt[aria-pressed=true],.tog[aria-pressed=true]{background:var(--sbtn2);box-shadow:inset 0 0 0 2px var(--acc)}
+.dot{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+.tog{width:100%;justify-content:space-between}
+.tog b{padding:1px 12px;border-radius:999px;background:#14101b}
+.pnote{margin:6px 0 0;color:var(--ssub);font-size:14px;line-height:1.5}
+.read{display:flex;align-items:center;gap:10px;margin-top:12px;background:rgba(255,255,255,.06);border-radius:10px;padding:10px}
+.read p{margin:0;font-size:15px;line-height:1.45}
+.sw{display:block;width:40px;height:40px;border-radius:8px;flex:none;box-shadow:inset 0 0 0 1px rgba(127,127,127,.45)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{max-width:1240px;margin:auto;padding:28px max(4vw,16px)}
+.lazy{content-visibility:auto;contain-intrinsic-size:auto 900px}
+h2{font-size:clamp(21px,2.4vw,26px);line-height:1.25;margin:0 0 6px}
+.note{color:var(--sub);font-size:15px;margin:0 0 14px}
+.ladder{display:grid;gap:10px;grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:1100px){.ladder{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:600px){.ladder{grid-template-columns:minmax(0,1fr)}}
+.lv{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px 12px;display:flex;flex-direction:column;gap:4px;cursor:pointer}
+.lv.on{border-color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+.lv h3{margin:0}
+.lv h3 button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;border:0;background:none;color:inherit;font:700 18px/1.2 var(--font);padding:0;text-align:left;cursor:pointer}
+.no{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:15px;flex:none}
+.lv p{margin:0;font-size:16px;line-height:1.5}
+.lv p b{display:block;color:var(--sub);font-size:16px}
+.sz{color:var(--sub);font-variant-numeric:tabular-nums}
+.eff{align-self:flex-start;margin-top:auto !important;padding:2px 10px;border-radius:999px;font-weight:700}
+.eff.c{background:#fde2e7;color:#8c0f24}.eff.m{background:#e7e4ff;color:#2d2577}.eff.b{background:#efe7d4;color:#5a4818}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .eff.c{background:#4a1822;color:#ffd5dc}:root:not([data-theme=light]) .eff.m{background:#29244f;color:#dcd8ff}:root:not([data-theme=light]) .eff.b{background:#3d3420;color:#f3e6c4}}
+:root[data-theme=dark] .eff.c{background:#4a1822;color:#ffd5dc}:root[data-theme=dark] .eff.m{background:#29244f;color:#dcd8ff}:root[data-theme=dark] .eff.b{background:#3d3420;color:#f3e6c4}
+.calc{border-top:1px solid var(--line)}
+.mult{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(150px,.75fr);align-items:center;gap:8px 10px;margin-bottom:14px}
+@media (max-width:900px){.mult{grid-template-columns:minmax(0,1fr)}.op{justify-self:center;line-height:1}}
+figure{margin:0}
+figcaption{font-weight:700;font-size:16px}
+.fig{position:relative;height:150px;color:var(--ink)}
+.fig>svg{position:absolute;left:0;top:0}
+.fig text{font-size:13px;fill:var(--sub)}
+.fig .gr{stroke:var(--line)}
+.op{font-size:28px;font-weight:700;color:var(--sub)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}
+.res .sw{width:100%;height:64px}
+.res p{grid-column:1/-1;margin:0;font-size:15px;line-height:1.5}
+.res small{display:block;text-align:center;font-size:13px;color:var(--sub)}
+details{background:var(--card);border-radius:10px;padding:8px 14px;margin:0 0 12px}
+summary{cursor:pointer;font-weight:700;min-height:32px;padding-top:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;min-width:100%;font-variant-numeric:tabular-nums;margin:6px 0}
+th,td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+.hon{margin:0 0 14px;padding-left:1.3em}
+.hon li{margin:0 0 6px}
+a{color:inherit}
+</style>
+<link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-title" content="最小単位">
+<meta property="og:type" content="website">
+<meta property="og:title" content="拡大でつながるりんご">
+<meta property="og:description" content="りんごから陽子まで6つの段を拡大。光とりんごを選ぶと、色を光と皮の掛け算で計算し直します。">
+<meta property="og:image" content="https://ai-naiseika.github.io/saisho-tani/ogp_ringo.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header>
+  <h1>拡大でつながるりんご</h1>
+  <p class="lead">りんごの色はどこで決まり、重さはどこから来るのか。10 cmのりんごから陽子まで、6つの段を拡大してたどります。</p>
+</header>
+<section class="studio" aria-label="拡大して見る">
+  <div class="sgrid">
+    <div class="view">
+      <div class="stage" id="stage" tabindex="0" role="img" aria-label="撮影スタジオに置いたりんごの絵。左右になぞると回ります。左右の矢印キーで拡大の段を移ります">
+        <canvas id="gl"></canvas>
+        <canvas id="cv"></canvas>
+        <p class="hint" id="hint" aria-hidden="true">← なぞると回る →</p>
+      </div>
+      <div class="zbar">
+        <button id="zout" type="button" aria-label="縮小（1つ大きい段へ）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v2H5z"/></svg><span>縮小</span></button>
+        <div class="lvname" aria-live="polite"><b id="lvn">りんご</b><span id="size">約10 cm</span></div>
+        <button id="zin" type="button" aria-label="拡大（1つ小さい段へ）"><span>拡大</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button>
+      </div>
+      <p class="cap" id="cap"></p>
+    </div>
+    <div class="panel">
+      <h2 class="ph" id="lh">光をえらぶ</h2>
+      <div class="opts lights" role="group" aria-labelledby="lh">
+        <button class="opt" id="light-sun" data-l="sun" type="button" aria-pressed="true"><i class="dot"></i>太陽（昼）</button>
+        <button class="opt" id="light-dusk" data-l="dusk" type="button" aria-pressed="false"><i class="dot"></i>夕日</button>
+        <button class="opt" id="light-bulb" data-l="bulb" type="button" aria-pressed="false"><i class="dot"></i>電球</button>
+        <button class="opt" id="light-led" data-l="led" type="button" aria-pressed="false"><i class="dot"></i>白いLED</button>
+        <button class="opt" id="light-green" data-l="green" type="button" aria-pressed="false"><i class="dot"></i>緑の光</button>
+        <button class="opt" id="light-red" data-l="red" type="button" aria-pressed="false"><i class="dot"></i>赤の光</button>
+      </div>
+      <h2 class="ph" id="vh">りんごをえらぶ</h2>
+      <div class="opts" role="group" aria-labelledby="vh">
+        <button class="opt" id="var-red" data-v="red" type="button" aria-pressed="true"><i class="dot"></i>赤</button>
+        <button class="opt" id="var-green" data-v="green" type="button" aria-pressed="false"><i class="dot"></i>青</button>
+        <button class="opt" id="var-yellow" data-v="yellow" type="button" aria-pressed="false"><i class="dot"></i>黄</button>
+      </div>
+      <button class="tog" id="adapt" type="button" aria-pressed="false">目のなれ<b>切</b></button>
+      <p class="pnote">切：カメラを昼の光の白に合わせたまま。入：目が光の色になれて、白い紙を白に近づける（人の見え方に近い）。</p>
+      <div class="read"><span class="sw" id="swA" title="頬の色"></span><span class="sw" id="swW" title="白い紙"></span><p id="readout"></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band lazy">
+  <h2>6つの段：小さい段が、大きい段へ渡すもの</h2>
+  <p class="note">札を押すと、その段まで寄ります。色が決まるのは原子（電子）の段まで。原子核と陽子は、重さを決めます。</p>
+  <div class="ladder" id="ladder">
+    <article class="lv" data-i="0" data-name="りんご" data-hash="apple">
+      <h3><button type="button"><span class="no">0</span>りんご</button></h3>
+      <p class="sz">約10 cm</p>
+      <p><b>渡すもの</b>目に届く光の色と、手に持った時の重さ（あなたへ）。</p>
+      <p class="eff b">ここで色を見て、重さを感じる</p>
+    </article>
+    <article class="lv" data-i="1" data-name="皮の細胞" data-hash="cell">
+      <h3><button type="button"><span class="no">1</span>皮の細胞</button></h3>
+      <p class="sz">約300分の1 cm</p>
+      <p><b>渡すもの</b>どの色の光を、どれだけ返すか（返す割合）。</p>
+      <p class="eff c">色に効く</p>
+    </article>
+    <article class="lv" data-i="2" data-name="色素の分子" data-hash="molecule">
+      <h3><button type="button"><span class="no">2</span>色素の分子</button></h3>
+      <p class="sz">約1000万分の1 cm</p>
+      <p><b>渡すもの</b>吸う光の色（波長）と、その強さ。</p>
+      <p class="eff c">色に効く</p>
+    </article>
+    <article class="lv" data-i="3" data-name="炭素の原子" data-hash="atom">
+      <h3><button type="button"><span class="no">3</span>炭素の原子</button></h3>
+      <p class="sz">約1億分の1 cm</p>
+      <p><b>渡すもの</b>電子のつながり方と、電子がいられる段（分子の形）。</p>
+      <p class="eff c">色に効く（電子）</p>
+    </article>
+    <article class="lv" data-i="4" data-name="原子核" data-hash="nucleus">
+      <h3><button type="button"><span class="no">4</span>原子核</button></h3>
+      <p class="sz">約1兆分の1 cm</p>
+      <p><b>渡すもの</b>原子の重さのほぼ全部と、電子を引きとめる＋の電気。</p>
+      <p class="eff m">重さに効く</p>
+    </article>
+    <article class="lv" data-i="5" data-name="陽子" data-hash="proton">
+      <h3><button type="button"><span class="no">5</span>陽子</button></h3>
+      <p class="sz">約10兆分の1 cm</p>
+      <p><b>渡すもの</b>重さ。その約99%は、閉じこめられたゆれのエネルギー。</p>
+      <p class="eff m">重さに効く</p>
+    </article>
+  </div>
+</section>
+
+<section class="band calc lazy">
+  <h2>目に届く色は、光と皮の掛け算で決まる</h2>
+  <p class="note" id="calcnote"></p>
+  <div class="mult">
+    <figure><figcaption>① 光の強さ</figcaption><div class="fig" id="f1"></div></figure>
+    <span class="op" aria-hidden="true">×</span>
+    <figure><figcaption>② 皮が返す割合</figcaption><div class="fig" id="f2"></div></figure>
+    <span class="op" aria-hidden="true">＝</span>
+    <figure><figcaption>③ 目に届く光</figcaption><div class="fig" id="f3"></div></figure>
+    <span class="op" aria-hidden="true">→</span>
+    <div class="res"><div><span class="sw" id="swA2"></span><small>頬の色</small></div><div><span class="sw" id="swW2"></span><small>白い紙</small></div><p id="resnote"></p></div>
+  </div>
+  <details><summary>数字で見る（20 nm ごと）</summary><div class="scroll"><table id="tbl"></table></div><p class="note">① と ③ は、① の山を100とした値。② は、白い板を100%とした値。</p></details>
+</section>
+
+<section class="band lazy">
+  <h2>正直に書いておくこと</h2>
+  <ul class="hon">
+    <li>色を決めるのは、分子と原子の電子の段まで。原子核とクォークは重さを決めますが、色にはほとんど効きません。</li>
+    <li>りんごを原子から1個ずつ積むことはできません（りんご1個の原子は約10の25乗個）。ここでは、各段が上へ渡す性質（吸う光の色・返す割合）だけを計算でつないでいます。</li>
+    <li>色素が吸う帯の山の位置は文献の値（アントシアニン 約520〜525 nm・クロロフィル 約435と675 nm・カロテノイド 約450と478 nm）。アントシアニンの値は溶かした液で測った値で、皮の細胞の中ではもう少し長い方へずれるという報告もあります。帯の形と濃さは近似です。</li>
+    <li>目の感じ方は CIE 1931 の等色関数の近似式（Wyman・Sloan・Shirley 2013）、太陽・夕日・電球の光は黒体の式と空気による散らばり（レイリー散乱）、白いLEDと色の光は帯の形の近似で計算しています。</li>
+    <li>段の絵は、形を簡単にした図です。原子核は本当は原子の数万分の1の大きさで、同じ縮尺では見えません。</li>
+  </ul>
+  <p class="note">同じシリーズ：<a href="douga.html" style="white-space:nowrap">動画で見る 世界の最小単位</a>・<a href="./" style="white-space:nowrap">世界のいちばん小さな単位（さわる模型）</a></p>
+  <p class="note"><b>ご利用にあたって</b>：このページのご利用は自己責任でお願いします。物理の説明は、作成時点の公開情報をもとに、たとえや簡単な絵で言いかえたものです。正確さや最新であることを保証するものではありません。このページは外へ何も送らず、記録も残しません。</p>
+  <p class="note"><a href="https://ai-naiseika.github.io/">制作：AI内製化工房 MITA ›</a></p>
+</section>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const cl = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
+const sm = (x) => { x = cl(x); return x * x * (3 - 2 * x); };
+const FONT = '"Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,sans-serif';
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ---------- 1. 光と色の計算（380〜730 nm を 5 nm 刻み） ---------- */
+const WL = []; for (let l = 380; l <= 730; l += 5) WL.push(l);
+const ga = (l, mu, s1, s2) => { const t = (l - mu) / (l < mu ? s1 : s2); return Math.exp(-0.5 * t * t); };
+const cmf = (l) => [
+  1.056 * ga(l, 599.8, 37.9, 31.0) + 0.362 * ga(l, 442.0, 16.0, 26.7) - 0.065 * ga(l, 501.1, 20.4, 26.2),
+  0.821 * ga(l, 568.8, 46.9, 40.5) + 0.286 * ga(l, 530.9, 16.3, 31.1),
+  1.217 * ga(l, 437.0, 11.8, 36.0) + 0.681 * ga(l, 459.0, 26.0, 13.8)];
+const CMF = WL.map(cmf);
+const planck = (T, l) => { const x = l * 1e-9; return 1e-30 / (x ** 5 * (Math.exp(0.014388 / (x * T)) - 1)); };
+const ray = (l, m) => Math.exp(-0.097 * (550 / l) ** 4 * m);
+const LIGHTS = ['sun', 'dusk', 'bulb', 'led', 'green', 'red'];
+const LNAME = { sun: '太陽（昼）', dusk: '夕日', bulb: '電球', led: '白いLED', green: '緑の光', red: '赤の光' };
+const RAW = {
+  sun: WL.map((l) => planck(5778, l) * ray(l, 1.2)),
+  dusk: WL.map((l) => planck(5778, l) * ray(l, 25)),
+  bulb: WL.map((l) => planck(2700, l)),
+  led: WL.map((l) => 1.3 * ga(l, 450, 9, 9) + ga(l, 568, 52, 66)),
+  green: WL.map((l) => ga(l, 530, 12, 12)),
+  red: WL.map((l) => ga(l, 630, 9, 9)),
+};
+const xyzOf = (s, R) => { let X = 0, Y = 0, Z = 0; for (let i = 0; i < WL.length; i++) { const v = s[i] * (R ? R[i] : 1), c = CMF[i]; X += v * c[0]; Y += v * c[1]; Z += v * c[2]; } return [X, Y, Z]; };
+const xy = (s) => { const [X, Y, Z] = xyzOf(s), t = X + Y + Z; return [X / t, Y / t]; };
+const norm = (s) => { const Y = xyzOf(s)[1]; return s.map((v) => v / Y); };
+const N = {}; for (const k of LIGHTS) N[k] = norm(RAW[k]);
+const SKY = norm(WL.map((l) => planck(5778, l) * ray(l, 1.2) * (550 / l) ** 4));
+// まわりの光＝空の光と、白い床と壁の照り返し（主の光の色）を半分ずつ
+const AMB = { sun: SKY.map((v, i) => 0.5 * v + 0.5 * N.sun[i]), dusk: SKY.map((v, i) => 0.4 * v + 0.6 * N.dusk[i]), bulb: N.bulb, led: N.led, green: N.green, red: N.red };
+const AMBI = { sun: 0.32, dusk: 0.4, bulb: 0.26, led: 0.28, green: 0.24, red: 0.24 };
+const LDIR = { sun: [-0.62, 0.68, 0.4], dusk: [-0.86, 0.2, 0.3], bulb: [0.5, 0.78, 0.38], led: [-0.25, 0.9, 0.42], green: [-0.6, 0.6, 0.5], red: [0.6, 0.6, 0.5] };
+
+// 色素が光を吸う帯（山の位置は文献値・形は近似）と、果肉の白・へたの色
+// 皮の中の帯は、溶かした時より幅が広い（赤りんごの皮は 450〜550 nm で約4%しか返さない）
+const EA = WL.map((l) => ga(l, 522, 50, 40) + 0.3 * ga(l, 400, 40, 40));
+const EC = WL.map((l) => ga(l, 435, 30, 20) + 0.45 * ga(l, 470, 16, 16) + 0.4 * ga(l, 620, 24, 22) + 0.85 * ga(l, 675, 24, 12));
+const EK = WL.map((l) => 0.6 * ga(l, 425, 20, 14) + ga(l, 450, 14, 14) + 0.85 * ga(l, 478, 14, 16));
+const FLESH = WL.map((l) => 0.8 - 0.55 * Math.exp(-(l - 380) / 30));
+const STEM = WL.map((l) => 0.06 + 0.22 * sm((l - 480) / 220));
+const LMAX = 2.6;
+// amax＝アントシアニンの一番濃い所、c＝クロロフィル、k＝カロテノイド（地色の幅）、v＝頬の残り・すじ・斑点
+const VAR = {
+  red: { name: '赤いりんご', amax: 2.2, c: [0.45, 0.12], k: [0.25, 0.45], v: [0.38, 0.55, 0.75] },
+  green: { name: '青りんご', amax: 0.15, c: [1.1, 0.65], k: [0.15, 0.3], v: [0.0, 0.0, 0.5] },
+  yellow: { name: '黄色いりんご', amax: 0.12, c: [0.2, 0.04], k: [0.7, 1.0], v: [0.0, 0.1, 0.4] },
+};
+const refl = (v, cA, g) => { const V = VAR[v], cC = V.c[0] + (V.c[1] - V.c[0]) * g, cK = V.k[0] + (V.k[1] - V.k[0]) * g;
+  return WL.map((l, i) => FLESH[i] * Math.exp(-2 * (cA * EA[i] + cC * EC[i] + cK * EK[i]))); };
+const ONE = WL.map(() => 1);
+
+const mv = (m, v) => [0, 1, 2].map((r) => m[r][0] * v[0] + m[r][1] * v[1] + m[r][2] * v[2]);
+const mm = (a, b) => [0, 1, 2].map((r) => [0, 1, 2].map((c) => a[r][0] * b[0][c] + a[r][1] * b[1][c] + a[r][2] * b[2][c]));
+const inv = (m) => { const [[a, b, c], [d, e, f], [g, h, i]] = m, A = e * i - f * h, B = f * g - d * i, C = d * h - e * g, det = a * A + b * B + c * C;
+  return [[A / det, (c * h - b * i) / det, (b * f - c * e) / det], [B / det, (a * i - c * g) / det, (c * d - a * f) / det], [C / det, (b * g - a * h) / det, (a * e - b * d) / det]]; };
+const BR = [[0.8951, 0.2664, -0.1614], [-0.7502, 1.7135, 0.0367], [0.0389, -0.0685, 1.0296]], BRI = inv(BR);
+const X2R = [[3.2406, -1.5372, -0.4986], [-0.9689, 1.8758, 0.0415], [0.0557, -0.204, 1.057]];
+const D65 = [0.95047, 1, 1.08883];
+// 範囲の外の色は、同じ明るさの灰色へ寄せる
+const gamut = (c) => { const Y = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2], m = Math.min(c[0], c[1], c[2]);
+  if (m >= 0) return c; if (Y <= 0) return [0, 0, 0]; const t = Y / (Y - m); return c.map((v) => Y + t * (v - Y)); };
+// 白を白に寄せる（Bradford）。目は来ない色を作れないので、強めすぎは6倍で止める
+function camFrom(w, cap) { const s = mv(BR, w), d = mv(BR, D65), G = s.map((v, i) => Math.min(d[i] / Math.max(v, 1e-6), cap));
+  return mm(X2R, mm(BRI, mm([[G[0], 0, 0], [0, G[1], 0], [0, 0, G[2]]], BR))); }
+const CAMS = {};
+function cam(id, adapt) { const key = id + adapt; if (CAMS[key]) return CAMS[key];
+  const w = xyzOf(N[id]), M = camFrom(adapt ? w : xyzOf(N.sun), adapt ? 6 : 1e9), wl = gamut(mv(M, w));
+  return (CAMS[key] = { M, k: 1 / Math.max(wl[0], wl[1], wl[2]) }); }
+const shade = (C, s, R) => gamut(mv(C.M, xyzOf(s, R))).map((v) => v * C.k);
+const enc = (v) => { v = cl(v); return v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055; };
+function col(id, R, adapt) { const lin = shade(cam(id, adapt), N[id], R); return { lin, rgb: lin.map(enc), Y: xyzOf(N[id], R)[1] }; }
+const css = (rgb) => `rgb(${rgb.map((v) => Math.round(cl(v) * 255)).join(',')})`;
+// 650 nm より長い赤は、近似式の裾が緑へずれるので、色合いは 650 nm のまま暗くしていく
+const lamCSS = (l) => { const c = cmf(l), v = gamut(mv(X2R, cmf(Math.min(l, 650)))), m = Math.max(v[0], v[1], v[2], 1e-6), f = Math.min(1, 0.15 + 0.7 * (c[0] + c[1] + c[2])); return css(v.map((x) => enc(x / m * f))); };
+const STOPS = WL.filter((l) => l % 10 === 0).map((l) => `<stop offset="${((l - 380) / 350).toFixed(3)}" stop-color="${lamCSS(l)}"/>`).join('');
+
+const st = { light: 'sun', variety: 'red', adapt: false, renders: 0 };
+const cheekR = () => refl(st.variety, VAR[st.variety].amax * 0.85, 0.3);
+
+/* ---------- 2. WebGL：撮影スタジオのりんご（距離の式をたどる） ---------- */
+const VS = 'attribute vec2 aP; void main() { gl_Position = vec4(aP, 0.0, 1.0); }';
+const FS_SRC = `precision highp float;
+uniform vec2 uRes;
+uniform float uYaw;
+uniform vec3 uL, uWk, uWa, uSk, uSa, uAk;
+uniform float uAmb;
+uniform vec4 uV;
+uniform sampler2D uLut;
+const float LMAX = 2.6;
+const vec3 AC = vec3(0.0, 0.75, 0.0);
+float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float noise(vec3 x) {
+  vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  float a = mix(hash(i), hash(i + vec3(1.0, 0.0, 0.0)), f.x), b = mix(hash(i + vec3(0.0, 1.0, 0.0)), hash(i + vec3(1.0, 1.0, 0.0)), f.x);
+  float c = mix(hash(i + vec3(0.0, 0.0, 1.0)), hash(i + vec3(1.0, 0.0, 1.0)), f.x), d = mix(hash(i + vec3(0.0, 1.0, 1.0)), hash(i + vec3(1.0)), f.x);
+  return mix(mix(a, b, f.y), mix(c, d, f.y), f.z);
+}
+vec3 toApple(vec3 p) { vec3 q = p - AC; float c = cos(uYaw), s = sin(uYaw); return vec3(c * q.x + s * q.z, q.y, c * q.z - s * q.x); }
+float c5(vec2 v) { float c = v.x / max(length(v), 1e-4); return c * (16.0 * c * c * c * c - 20.0 * c * c + 5.0); }
+float appleR(vec3 d) {
+  float th = acos(clamp(d.y, -1.0, 1.0)), bt = 3.14159265 - th;
+  float r = 1.0 - 0.34 * exp(-th * th * 10.0) - 0.2 * exp(-bt * bt * 16.0) - 0.11 * (1.0 - smoothstep(-0.95, 0.15, d.y));
+  return r + 0.03 * c5(d.xz) * smoothstep(-0.98, -0.8, d.y) * (1.0 - smoothstep(-0.65, -0.25, d.y));
+}
+float sdApple(vec3 q) { q.y *= 1.08; float l = length(q); return (l - appleR(q / max(l, 1e-4))) * 0.6; }
+float sdStem(vec3 q) {
+  vec3 a = vec3(0.0, 0.5, 0.0), ba = vec3(0.1, 0.58, 0.04), pa = q - a;
+  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  vec3 e = pa - ba * h; e.x += 0.08 * h * (1.0 - h);
+  return (length(e) - mix(0.05, 0.03, h)) * 0.8;
+}
+float sdBack(vec3 p) {
+  vec2 q = vec2(p.z + 1.6, p.y - 1.6);
+  if (q.x < 0.0 && q.y < 0.0) return 1.6 - length(q);
+  return min(p.y, p.z + 3.2);
+}
+const vec3 BC = vec3(0.0, 1.1, 0.0);
+float sdObj(vec3 p) { vec3 q = toApple(p); return min(sdApple(q), sdStem(q)); }
+vec2 mapObj(vec3 p) {
+  float bd = length(p - BC) - 1.6;
+  if (bd > 0.25) return vec2(bd, 1.0);
+  vec3 q = toApple(p);
+  float da = sdApple(q), ds = sdStem(q);
+  return da < ds ? vec2(da, 1.0) : vec2(ds, 2.0);
+}
+vec2 map(vec3 p) { vec2 o = mapObj(p); float b = sdBack(p); return b < o.x ? vec2(b, 0.0) : o; }
+vec3 nrm(vec3 p) {
+  const vec2 k = vec2(1.0, -1.0); const float e = 0.0015;
+  return normalize(k.xyy * map(p + k.xyy * e).x + k.yyx * map(p + k.yyx * e).x + k.yxy * map(p + k.yxy * e).x + k.xxx * map(p + k.xxx * e).x);
+}
+// 囲む球までの距離は本物より短いので、影のぼけと陰りの計算には使わない（使うと床に輪が出る）
+float shadow(vec3 ro, vec3 rd) {
+  float res = 1.0, t = 0.02, ph = 1e10;
+  for (int i = 0; i < 48; i++) {
+    vec3 p = ro + rd * t;
+    float b = length(p - BC) - 1.6;
+    if (b > 0.2) { t += b; } else {
+      float h = sdObj(p), y = h * h / (2.0 * ph), d = sqrt(max(h * h - y * y, 0.0));
+      res = min(res, 5.0 * d / max(t - y, 1e-4));
+      ph = h; t += clamp(h, 0.02, 0.3);
+    }
+    if (res < 0.003 || t > 7.0) break;
+  }
+  return clamp(res, 0.0, 1.0);
+}
+float mapAO(vec3 p) {
+  float b = length(p - BC) - 1.6;
+  if (b > 0.6) return min(sdBack(p), b);
+  vec3 q = toApple(p);
+  return min(sdBack(p), min(sdApple(q) * 1.4, sdStem(q) * 1.25));
+}
+float occ(vec3 p, vec3 n) {
+  float o = 0.0, s = 1.0;
+  for (int i = 0; i < 5; i++) { float h = 0.02 + 0.13 * float(i); o += max(h - mapAO(p + n * h), 0.0) * s; s *= 0.7; }
+  return clamp(1.0 - 1.3 * o, 0.0, 1.0);
+}
+vec2 skin(vec3 q) {
+  vec3 d = normalize(vec3(q.x, q.y * 1.08, q.z));
+  float th = acos(clamp(d.y, -1.0, 1.0));
+  float blush = smoothstep(-0.7, 0.85, dot(d, vec3(0.32, 0.18, 0.93)));
+  float big = noise(d * 2.3 + 3.1), streak = noise(vec3(d.x * 17.0, d.z * 17.0, d.y * 1.6));
+  float a = mix(uV.y, 1.0, blush) * (0.72 + 0.5 * big) * mix(1.0, 0.45 + streak, uV.z);
+  a *= (1.0 - 0.65 * exp(-th * th * 5.0)) * (1.0 - 0.5 * smoothstep(2.2, 3.0, th));
+  vec3 c = d * 21.0, ci = floor(c);
+  float md = 9.0;
+  for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) for (int k = -1; k <= 1; k++) {
+    vec3 g = ci + vec3(float(i), float(j), float(k));
+    if (hash(g + 5.3) < 0.45) md = min(md, length(c - g - vec3(hash(g), hash(g + 7.1), hash(g + 3.7))));
+  }
+  float m = 1.0 - smoothstep(0.1, 0.24, md);
+  a *= 1.0 - uV.w * m;
+  float gg = clamp(0.22 + 0.55 * noise(d * 3.4 + 11.0) + 0.55 * m, 0.0, 1.0);
+  return vec2(clamp(a * uV.x, 0.0, LMAX), gg);
+}
+vec3 lut(vec2 ag, float r0) {
+  vec2 uv = vec2(ag.x / LMAX * 0.984375 + 0.0078125, (r0 + 0.5 + ag.y * 7.0) / 16.0);
+  return pow(texture2D(uLut, uv).rgb, vec3(2.2)) * 2.0;
+}
+float ggx(float nh, float a) { float a2 = a * a, d = nh * nh * (a2 - 1.0) + 1.0; return a2 / (3.14159 * d * d); }
+void main() {
+  vec2 uv = (2.0 * gl_FragCoord.xy - uRes) / uRes.y;
+  vec3 ta = vec3(0.0, 0.8, 0.0), ro = ta + 5.4 * vec3(0.0, sin(0.2), cos(0.2));
+  vec3 fw = normalize(ta - ro), rt = normalize(cross(fw, vec3(0.0, 1.0, 0.0))), up = cross(rt, fw);
+  vec3 rd = normalize(uv.x * rt + uv.y * up + 2.5 * fw);
+  float t = 0.5; vec2 h = vec2(1.0, 0.0);
+  for (int i = 0; i < 128; i++) { h = map(ro + rd * t); if (abs(h.x) < 0.0008 * t || t > 40.0) break; t += h.x; }
+  vec3 col = uWa * 0.3;
+  if (t < 40.0) {
+    vec3 p = ro + rd * t, n = nrm(p), v = -rd;
+    float dif = max(dot(n, uL), 0.0), sh = shadow(p + n * 0.003, uL), ao = occ(p, n);
+    if (h.y < 0.5) {
+      float bn = 0.14 * exp(-2.4 * max(length(p - AC) - 0.95, 0.0)) * max(dot(n, normalize(AC - p)), 0.0);
+      float pool = 0.82 + 0.18 * exp(-0.04 * dot(p.xz, p.xz));
+      col = 0.62 * (uWk * dif * sh * pool + uWa * uAmb * ao * (0.8 + 0.2 * n.y) + uAk * bn * ao);
+    } else {
+      vec3 ck = uSk, ca = uSa;
+      if (h.y < 1.5) { vec2 ag = skin(toApple(p)); ck = lut(ag, 0.0); ca = lut(ag, 8.0); }
+      // 光がかすめる面（約25度より浅い）は、ぼけた影の式が自分を影と数えるので、影を掛けない
+      float ndl = dot(n, uL), wd = smoothstep(-0.3, 1.0, ndl);
+      sh = mix(1.0, sh, smoothstep(0.2, 0.45, ndl));
+      float bounce = 0.16 * (1.0 - smoothstep(-0.8, 0.25, n.y)) * max(uL.y, 0.0);
+      col = ck * (wd * sh + bounce * ao) + ca * uAmb * ao * (0.75 + 0.25 * n.y);
+      vec3 hv = normalize(uL + v);
+      float nh = max(dot(n, hv), 0.0), nv = max(dot(n, v), 0.0);
+      float fr = 0.04 + 0.96 * pow(clamp(1.0 - dot(hv, v), 0.0, 1.0), 5.0);
+      float fe = 0.04 + 0.96 * pow(clamp(1.0 - nv, 0.0, 1.0), 5.0);
+      float gloss = h.y < 1.5 ? 1.0 : 0.2;
+      col += gloss * (uWk * fr * (0.5 * ggx(nh, 0.3) + 0.5 * ggx(nh, 0.1)) * dif * sh * 0.22 + uWa * uAmb * fe * ao * 0.8);
+    }
+  }
+  col *= 1.0 - 0.12 * dot(uv * 0.5, uv * 0.5);
+  vec3 c = clamp(col, 0.0, 1.0);
+  c = mix(12.92 * c, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c));
+  gl_FragColor = vec4(c + (hash(vec3(gl_FragCoord.xy, 3.7)) - 0.5) / 255.0, 1.0);
+}`;
+
+const stage = $('#stage'), glc = $('#gl'), cv = $('#cv'), cx = cv.getContext('2d');
+let gl = null, U = {}, lutTex = null, glOK = false, glWait = true, glDirty = true;
+let SW = 0, SH = 0, DPR = 1, FS = 15;
+let level = 0, z = 0, yaw = 0, drag = null, anim = null, rafId = 0, timer = 0;
+
+// シェーダーの組み立ては初回に約0.4秒かかる。待つ間に画面が止まらないよう、組み立てを裏で進めて、済んでから続きをする
+function initGL(done) {
+  const fail = (e) => { console.warn('WebGL を使えません', e); gl = null; done(false); };
+  try {
+    gl = glc.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: false });
+    if (!gl) return done(false);
+    const par = gl.getExtension('KHR_parallel_shader_compile');
+    const mk = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const fs = mk(gl.FRAGMENT_SHADER, FS_SRC), pr = gl.createProgram();
+    gl.attachShader(pr, mk(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, fs); gl.linkProgram(pr);
+    const wait = () => {
+      if (gl.isContextLost()) return fail('文脈が失われた');
+      if (par && !gl.getProgramParameter(pr, par.COMPLETION_STATUS_KHR)) return void setTimeout(wait, 40);
+      try { finishGL(pr, fs); done(true); } catch (e) { fail(e); }
+    };
+    wait();
+  } catch (e) { fail(e); }
+}
+function finishGL(pr, fs) {
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getShaderInfoLog(fs) || gl.getProgramInfoLog(pr));
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, 'aP'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  for (const n of ['uRes', 'uYaw', 'uL', 'uWk', 'uWa', 'uSk', 'uSa', 'uAk', 'uAmb', 'uV', 'uLut']) U[n] = gl.getUniformLocation(pr, n);
+  lutTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, lutTex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.uniform1i(U.uLut, 0);
+}
+function startGL() {
+  glWait = true; glOK = false;
+  initGL((okGL) => { glWait = false; glOK = okGL; applyGL(); glDirty = true; compose(); kick(); });
+}
+// 「アントシアニンの濃さ × 地色」の表。上半分＝主の光、下半分＝まわりの光
+function lutData() {
+  const C = cam(st.light, st.adapt), px = new Uint8Array(64 * 16 * 4);
+  const put = (row, i, c) => { const o = (row * 64 + i) * 4; for (let k = 0; k < 3; k++) px[o + k] = Math.round(255 * Math.pow(cl(c[k] / 2), 1 / 2.2)); px[o + 3] = 255; };
+  for (let row = 0; row < 8; row++) for (let i = 0; i < 64; i++) {
+    const R = refl(st.variety, i / 63 * LMAX, row / 7);
+    put(row, i, shade(C, N[st.light], R)); put(row + 8, i, shade(C, AMB[st.light], R));
+  }
+  return px;
+}
+function applyGL() {
+  if (!glOK) return;
+  const C = cam(st.light, st.adapt), V = VAR[st.variety], L = LDIR[st.light], ll = Math.hypot(L[0], L[1], L[2]);
+  gl.bindTexture(gl.TEXTURE_2D, lutTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 64, 16, 0, gl.RGBA, gl.UNSIGNED_BYTE, lutData());
+  const v3 = (n, a) => gl.uniform3f(U[n], a[0], a[1], a[2]);
+  gl.uniform3f(U.uL, L[0] / ll, L[1] / ll, L[2] / ll);
+  v3('uWk', shade(C, N[st.light], ONE)); v3('uWa', shade(C, AMB[st.light], ONE));
+  v3('uSk', shade(C, N[st.light], STEM)); v3('uSa', shade(C, AMB[st.light], STEM));
+  v3('uAk', shade(C, N[st.light], refl(st.variety, V.amax * 0.6, 0.4)));
+  gl.uniform1f(U.uAmb, AMBI[st.light]);
+  gl.uniform4f(U.uV, V.amax, V.v[0], V.v[1], V.v[2]);
+  glDirty = true;
+}
+function renderGL(q, count = true) {
+  const w = Math.max(1, Math.round(SW * DPR * q)), h = Math.max(1, Math.round(SH * DPR * q));
+  if (glc.width !== w || glc.height !== h) { glc.width = w; glc.height = h; }
+  gl.viewport(0, 0, w, h); gl.uniform2f(U.uRes, w, h); gl.uniform1f(U.uYaw, yaw);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  glDirty = false; if (count) st.renders++;
+}
+function readGL(x0, y0, x1, y1) {
+  if (!glOK || !SW) return [0, 0, 0];
+  renderGL(1, false);
+  const w = glc.width, h = glc.height, X0 = Math.floor(x0 * w), X1 = Math.ceil(x1 * w), Y0 = Math.floor((1 - y1) * h), Y1 = Math.ceil((1 - y0) * h);
+  const px = new Uint8Array((X1 - X0) * (Y1 - Y0) * 4); gl.readPixels(X0, Y0, X1 - X0, Y1 - Y0, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  let r = 0, g = 0, b = 0; for (let i = 0; i < px.length; i += 4) { r += px[i]; g += px[i + 1]; b += px[i + 2]; }
+  const n = px.length / 4; return [r / n, g / n, b / n].map((v) => Math.round(v));
+}
+
+/* ---------- 3. 2D の段の絵（段ごとに1回だけ焼いて、寄る間は貼るだけ） ---------- */
+function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function rr(c, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function chip(c, x, y, text, o = {}) {
+  c.font = `700 ${FS}px ${FONT}`;
+  const w = c.measureText(text).width, p = FS * 0.5, h = FS * 1.55, W = c.canvas.width / DPR;
+  let x0 = o.al === 'r' ? x - w - 2 * p : o.al === 'c' ? x - w / 2 - p : x;
+  x0 = cl(x0, 4, W - w - 2 * p - 4);
+  rr(c, x0, y - h / 2, w + 2 * p, h, h / 2);
+  c.fillStyle = o.dark ? 'rgba(12,10,26,.86)' : 'rgba(255,255,255,.93)'; c.fill();
+  c.strokeStyle = o.dark ? 'rgba(255,255,255,.25)' : 'rgba(40,30,50,.25)'; c.lineWidth = 1; c.stroke();
+  c.fillStyle = o.dark ? '#f3eeff' : '#21182a'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(text, x0 + p, y + FS * 0.06);
+  return [x0, y - h / 2, x0 + w + 2 * p, y + h / 2];
+}
+function lead(c, x1, y1, x2, y2, dark) {
+  c.strokeStyle = dark ? 'rgba(255,255,255,.75)' : 'rgba(30,20,40,.75)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+  c.fillStyle = c.strokeStyle; c.beginPath(); c.arc(x2, y2, 2.6, 0, 7); c.fill();
+}
+function arrow(c, pts, w, fill) {
+  const [x1, y1] = pts[pts.length - 2], [x2, y2] = pts[pts.length - 1], a = Math.atan2(y2 - y1, x2 - x1), hl = w * 2.4 + 4;
+  const body = pts.slice(0, -1).concat([[x2 - Math.cos(a) * hl * 0.7, y2 - Math.sin(a) * hl * 0.7]]);
+  const line = (lw, color) => { c.strokeStyle = color; c.lineWidth = lw; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); body.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); };
+  const head = (g, color) => { c.fillStyle = color; c.beginPath(); c.moveTo(x2 + Math.cos(a) * g, y2 + Math.sin(a) * g);
+    c.lineTo(x2 - Math.cos(a - 0.5) * (hl + g), y2 - Math.sin(a - 0.5) * (hl + g)); c.lineTo(x2 - Math.cos(a + 0.5) * (hl + g), y2 - Math.sin(a + 0.5) * (hl + g)); c.closePath(); c.fill(); };
+  line(w + 3, 'rgba(25,18,35,.85)'); head(2, 'rgba(25,18,35,.85)'); line(w, fill); head(0, fill);
+}
+function bgDark(c, W, H, a, b) { const g = c.createRadialGradient(W / 2, H * 0.45, 0, W / 2, H * 0.45, Math.hypot(W, H) * 0.6); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+function glow(c, x, y, r, rgb, a) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); }
+function ball(c, x, y, r, k) { const g = c.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.08, x, y, r); g.addColorStop(0, k[0]); g.addColorStop(0.5, k[1]); g.addColorStop(1, k[2]); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+const lightCSS = () => css(shade(cam(st.light, st.adapt), N[st.light], ONE).map(enc));
+
+function d0(c, W, H) {
+  c.fillStyle = '#3a3444'; c.fillRect(0, 0, W, H);
+  const g = c.createRadialGradient(W * 0.44, H * 0.42, H * 0.03, W / 2, H / 2, H * 0.3); g.addColorStop(0, '#fff'); g.addColorStop(0.18, css(col(st.light, cheekR(), st.adapt).rgb)); g.addColorStop(1, '#140c18');
+  c.fillStyle = g; c.beginPath(); c.arc(W / 2, H / 2, H * 0.28, 0, 7); c.fill();
+  chip(c, W / 2, H * 0.9, glWait ? 'りんごを描いています…' : 'この端末では立体の絵を描けません', { al: 'c', dark: true });
+  return [W * 0.46, H * 0.52];
+}
+function d1(c, W, H) {
+  const r = rng(11), u = H / 540, V = VAR[st.variety];
+  const sap = css(col('sun', EA.map((e) => Math.exp(-1.2 * V.amax * 0.85 * e)), false).rgb);
+  const pl = css(col('sun', WL.map((l, i) => Math.exp(-2.2 * (V.c[0] * EC[i] + V.k[0] * EK[i]))), false).rgb);
+  const nPl = Math.round(3 + 4 * (V.c[0] + V.k[0])), yW = H * 0.2, yE = H * 0.37, yH = H * 0.54;
+  const g = c.createLinearGradient(0, 0, 0, yW); g.addColorStop(0, '#cddff0'); g.addColorStop(1, '#eef3f8'); c.fillStyle = g; c.fillRect(0, 0, W, yW);
+  c.fillStyle = '#e6ecef'; c.fillRect(0, yW, W, H - yW);
+  for (let row = 0, y = yH + 46 * u; y < H + 70 * u; row++, y += 78 * u)
+    for (let x = (row % 2 ? 0 : 42 * u) - 30 * u; x < W + 70 * u; x += 86 * u) {
+      c.beginPath(); c.ellipse(x + (r() - 0.5) * 16 * u, y + (r() - 0.5) * 12 * u, (37 + 7 * r()) * u, (33 + 7 * r()) * u, r() * 3, 0, 7);
+      c.fillStyle = '#f8efdd'; c.fill(); c.strokeStyle = '#d4c2a0'; c.lineWidth = 1.5 * u + 0.5; c.stroke();
+    }
+  for (let row = 0; row < 2; row++) {
+    const y0 = yE + row * (yH - yE) / 2, hh = (yH - yE) / 2;
+    for (let x = -(row * 24 + 10) * u; x < W; x += 50 * u) {
+      rr(c, x + 1, y0 + 1, 48 * u - 2, hh - 2, 8 * u); c.fillStyle = '#f6eee2'; c.fill(); c.strokeStyle = '#c9b391'; c.lineWidth = 1.5 * u + 0.4; c.stroke();
+      c.globalAlpha = 0.3; c.fillStyle = sap; c.fill(); c.globalAlpha = 1;
+      for (let k = 0; k < nPl; k++) { c.beginPath(); c.ellipse(x + 48 * u * (0.18 + 0.64 * r()), y0 + hh * (0.25 + 0.5 * r()), 4.2 * u + 1, 2.6 * u + 0.8, r() * 3, 0, 7); c.fillStyle = pl; c.fill(); }
+    }
+  }
+  let focus = [W * 0.45, (yW + yE) / 2];
+  for (let x = -18 * u; x < W; x += 62 * u) {
+    const w = 60 * u, y0 = yW + 4 * u, hh = yE - y0;
+    rr(c, x + 1, y0, w - 2, hh, 7 * u); c.fillStyle = '#f4ebdf'; c.fill(); c.strokeStyle = '#b39a74'; c.lineWidth = 2 * u + 0.5; c.stroke();
+    rr(c, x + 5 * u, y0 + 5 * u, w - 10 * u, hh - 10 * u, 6 * u); c.fillStyle = sap; c.fill();
+    c.beginPath(); c.arc(x + w * 0.22, y0 + hh * 0.72, 4 * u + 1, 0, 7); c.fillStyle = '#8f7e68'; c.fill();
+    if (Math.abs(x + w / 2 - W * 0.45) < 31 * u) focus = [x + w / 2, y0 + hh / 2];
+  }
+  c.beginPath(); c.moveTo(0, yW - 5 * u); for (let x = 0; x <= W + 12; x += 12) c.lineTo(x, yW - 5 * u + Math.sin(x * 0.05) * 1.5 * u); c.lineTo(W, yW + 5 * u); c.lineTo(0, yW + 5 * u); c.closePath();
+  c.fillStyle = 'rgba(255,255,255,.82)'; c.fill(); c.strokeStyle = '#a99c8a'; c.lineWidth = 1; c.stroke();
+  const Lc = lightCSS(), Ac = css(col(st.light, cheekR(), st.adapt).rgb), E = [W * 0.3, yW], X = [W * 0.66, yW];
+  const path = [E, [W * 0.33, H * 0.66], [W * 0.43, H * 0.8], [W * 0.51, H * 0.62], [W * 0.6, H * 0.74], [W * 0.63, H * 0.5], X];
+  c.setLineDash([5 * u + 2, 5 * u + 2]); c.strokeStyle = 'rgba(40,30,50,.72)'; c.lineWidth = 2 * u + 1; c.beginPath(); path.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); c.setLineDash([]);
+  arrow(c, [[W * 0.07, H * 0.02], E], 6 * u + 2, Lc);
+  arrow(c, [E, [W * 0.42, H * 0.03]], 2 * u + 1.5, Lc);
+  arrow(c, [X, [W * 0.8, H * 0.03]], 6 * u + 2, Ac);
+  chip(c, 4, H * 0.13, '入る光');
+  chip(c, W * 0.43 + 6, H * 0.05, 'つや（約4%）');
+  chip(c, W * 0.8 + 8, H * 0.11, '返る光');
+  chip(c, W - 6, yW, 'ろうの膜', { al: 'r' });
+  chip(c, W - 6, (yW + yE) / 2 + 2 * u, st.variety === 'red' ? '表皮：液胞にアントシアニン' : '表皮の細胞', { al: 'r' });
+  chip(c, W - 6, (yE + yH) / 2, '色素体（クロロフィルなど）', { al: 'r' });
+  chip(c, W - 6, H - FS * 1.1, '果肉：すき間が光を散らす', { al: 'r' });
+  return focus;
+}
+
+// 分子の骨組み（点・結合・字）。たて横の長さは結合1本＝1
+function M() {
+  const m = { P: [], B: [], L: [], O: [], D: [], text: null, f: 0 };
+  m.pt = (x, y) => { const i = m.P.findIndex((p) => Math.hypot(p[0] - x, p[1] - y) < 0.02); if (i >= 0) return i; m.P.push([x, y]); return m.P.length - 1; };
+  m.bond = (a, b, o = 1, ctr) => { if (!m.B.some(([p, q]) => (p === a && q === b) || (p === b && q === a))) m.B.push([a, b, o, ctr]); };
+  m.ring = (cx, cy, arom, dbl = []) => { const v = [0, 1, 2, 3, 4, 5].map((k) => { const a = (30 + 60 * k) * Math.PI / 180; return m.pt(cx + Math.cos(a), cy + Math.sin(a)); });
+    v.forEach((a, k) => m.bond(a, v[(k + 1) % 6], dbl.includes(k) ? 2 : 1, [cx, cy])); if (arom) m.O.push([cx, cy]); return v; };
+  m.sub = (vi, deg, text, colr = '#ff9d8f') => { const [x, y] = m.P[vi], a = deg * Math.PI / 180, j = m.pt(x + Math.cos(a), y + Math.sin(a)); m.bond(vi, j); if (text) m.L.push([j, text, colr]); return j; };
+  return m;
+}
+const MOL = {
+  red() {
+    const m = M(), s3 = Math.sqrt(3), A = m.ring(0, 0, true), C = m.ring(s3, 0, true);
+    m.bond(C[0], m.pt(s3 + 1.732, 1)); const B = m.ring(s3 + 2.598, 1.5, true);
+    m.L.push([C[1], 'O+', '#ff9d8f']);
+    m.sub(B[0], 30, 'OH'); m.sub(B[5], 330, 'OH'); m.sub(A[4], 270, 'OH'); m.sub(A[2], 150, 'OH');
+    const o = m.sub(C[5], 330, 'O'); const S = m.ring(s3 + 3.464, -2, false); m.bond(o, S[2]);
+    m.L.push([S[1], 'O', '#ff9d8f']); m.text = [[s3 + 3.464, -2], '糖']; m.f = B[2];
+    return m;
+  },
+  green() {
+    const m = M(), D = 2.05, R5 = 0.8507;
+    const pyr = [0, 90, 180, 270].map((deg) => { const a = deg * Math.PI / 180, x = Math.cos(a) * D, y = Math.sin(a) * D;
+      const v = [0, 1, 2, 3, 4].map((k) => { const b = a + Math.PI + k * 2 * Math.PI / 5; return m.pt(x + Math.cos(b) * R5, y + Math.sin(b) * R5); });
+      v.forEach((p, k) => m.bond(p, v[(k + 1) % 5], 1, [x, y])); m.L.push([v[0], 'N', '#9fc8ff']); m.O.push([x, y]); return v; });
+    const mg = m.pt(0, 0); m.L.push([mg, 'Mg', '#8fe08a']); for (const v of pyr) m.D.push([mg, v[0]]);
+    const dist = (i, j) => Math.hypot(m.P[i][0] - m.P[j][0], m.P[i][1] - m.P[j][1]);
+    for (let i = 0; i < 4; i++) { const a = (i * 90 + 45) * Math.PI / 180, b = m.pt(Math.cos(a) * 2.55, Math.sin(a) * 2.55);
+      const near = (v) => v.slice(1).reduce((best, p) => (dist(p, b) < dist(best, b) ? p : best), v[1]);
+      m.bond(near(pyr[i]), b, 2, [0, 0]); m.bond(b, near(pyr[(i + 1) % 4])); }
+    let prev = pyr[1][2], [px, py] = m.P[prev];
+    for (let k = 1; k <= 9; k++) { px += 0.866; py += k % 2 ? 0.5 : -0.5; const j = m.pt(px, py); m.bond(prev, j); if (k === 2) m.L.push([j, 'O', '#ff9d8f']);
+      if (k === 5 || k === 9) m.bond(j, m.pt(px, py + (k % 2 ? 1 : -1))); prev = j; }
+    m.f = pyr[3][2];
+    return m;
+  },
+  yellow() {
+    const m = M(), ch = [];
+    for (let k = 0; k <= 18; k++) { const j = m.pt(k * 0.866, k % 2 ? -0.5 : 0); ch.push(j); if (k) m.bond(ch[k - 1], j, k % 2 ? 1 : 2); }
+    for (const k of [3, 7, 12, 16]) { const [x, y] = m.P[ch[k]]; m.bond(ch[k], m.pt(x, y + (k % 2 ? -1 : 1))); }
+    const L = m.ring(-0.866, 0.5, false, [4]), R = m.ring(18 * 0.866 + 0.866, 0.5, false, [3]);
+    m.sub(L[4], 270); m.sub(R[4], 270);
+    m.f = ch[9];
+    return m;
+  },
+};
+const PIGN = { red: 'アントシアニン', green: 'クロロフィル', yellow: 'β-カロテン' };
+function d2(c, W, H) {
+  bgDark(c, W, H, '#1c2549', '#090c1c');
+  const m = MOL[st.variety](), P = m.P;
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const [x, y] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const zx = W * 0.06, zw = W * 0.88, zy = H * 0.14, zh = H * 0.43;
+  const s = Math.min(zw / (x1 - x0 + 1.2), zh / (y1 - y0 + 1.2)), ox = zx + zw / 2 - s * (x0 + x1) / 2, oy = zy + zh / 2 - s * (y0 + y1) / 2;
+  const T = ([x, y]) => [ox + s * x, oy + s * y];
+  c.lineCap = 'round'; c.strokeStyle = '#e6ebff'; c.lineWidth = Math.max(1.6, s * 0.07);
+  for (const [a, b, o, ctr] of m.B) {
+    const p = T(P[a]), q = T(P[b]); c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.stroke();
+    if (o === 2) { const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy); let nx = -dy / L, ny = dx / L;
+      if (ctr) { const cc = T(ctr), mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2; if (nx * (cc[0] - mx) + ny * (cc[1] - my) < 0) { nx = -nx; ny = -ny; } }
+      const off = s * 0.17; c.beginPath(); c.moveTo(p[0] + dx * 0.18 + nx * off, p[1] + dy * 0.18 + ny * off); c.lineTo(q[0] - dx * 0.18 + nx * off, q[1] - dy * 0.18 + ny * off); c.stroke(); }
+  }
+  for (const ctr of m.O) { const [x, y] = T(ctr); c.beginPath(); c.arc(x, y, s * 0.5, 0, 7); c.stroke(); }
+  c.setLineDash([3, 4]); for (const [a, b] of m.D) { const p = T(P[a]), q = T(P[b]); c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.stroke(); } c.setLineDash([]);
+  c.font = `700 ${FS}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const [i, t, colr] of m.L) { const [x, y] = T(P[i]), w = c.measureText(t).width; c.fillStyle = '#141a36'; c.beginPath(); c.ellipse(x, y, w / 2 + 4, FS * 0.72, 0, 0, 7); c.fill(); c.fillStyle = colr; c.fillText(t, x, y + 1); }
+  if (m.text) { const [x, y] = T(m.text[0]); c.fillStyle = '#e6ebff'; c.fillText(m.text[1], x, y + 1); }
+  chip(c, 8, H * 0.06, `${PIGN[st.variety]}の骨組み（簡単にした図）`, { dark: true });
+  const E = st.variety === 'red' ? EA : st.variety === 'green' ? EC : EK, em = Math.max(...E);
+  const a0 = W * 0.07, a1 = W * 0.93, b0 = H * 0.7, b1 = H * 0.86;
+  const X = (l) => a0 + (l - 380) / 350 * (a1 - a0), Y = (v) => b1 - v * (b1 - b0);
+  c.beginPath(); c.moveTo(X(380), b1); WL.forEach((l, i) => c.lineTo(X(l), Y(E[i] / em))); c.lineTo(X(730), b1); c.closePath(); c.fillStyle = 'rgba(255,255,255,.16)'; c.fill();
+  c.beginPath(); WL.forEach((l, i) => (i ? c.lineTo(X(l), Y(E[i] / em)) : c.moveTo(X(l), Y(E[i] / em)))); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke();
+  const gr = c.createLinearGradient(X(380), 0, X(730), 0); for (let l = 380; l <= 730; l += 10) gr.addColorStop((l - 380) / 350, lamCSS(l)); c.fillStyle = gr; c.fillRect(X(380), b1 + 4, X(730) - X(380), H * 0.03);
+  c.fillStyle = 'rgba(235,238,255,.85)'; c.font = `600 ${Math.max(13, FS - 1)}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const l of [400, 500, 600, 700]) c.fillText(l === 700 ? '700 nm' : String(l), X(l), H * 0.955);
+  const PK = { red: [522], green: [435, 675], yellow: [450, 478] }[st.variety];
+  c.setLineDash([3, 4]); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1; for (const l of PK) { c.beginPath(); c.moveTo(X(l), b0 - 4); c.lineTo(X(l), b1); c.stroke(); } c.setLineDash([]);
+  const TX = { red: '約520 nm（緑）を吸う ＝ 光1粒 約2.4 eV', green: '約435 nm（青）と 約675 nm（赤）を吸う', yellow: '約450・478 nm（青）を吸う' }[st.variety];
+  chip(c, X(PK.reduce((a, b) => a + b) / PK.length), H * 0.635, TX, { al: 'c', dark: true });
+  return T(P[m.f]);
+}
+function d3(c, W, H) {
+  bgDark(c, W, H, '#1b2250', '#080a18');
+  const cx_ = W / 2, cy = H / 2, D = H * 0.62, dirs = [-90, 30, 150].map((d) => d * Math.PI / 180);
+  c.strokeStyle = 'rgba(220,228,255,.4)'; c.lineWidth = Math.max(2, H / 140);
+  for (const a of dirs) { const x = cx_ + Math.cos(a) * D, y = cy + Math.sin(a) * D; c.beginPath(); c.moveTo(cx_, cy); c.lineTo(x, y); c.stroke(); glow(c, x, y, H * 0.3, '120,150,255', 0.5); glow(c, x, y, H * 0.08, '200,215,255', 0.5); }
+  glow(c, cx_, cy, H * 0.36, '120,150,255', 0.55);
+  for (const a of dirs) { c.save(); c.translate(cx_ + Math.cos(a) * H * 0.13, cy + Math.sin(a) * H * 0.13); c.rotate(a); c.scale(1.6, 1); glow(c, 0, 0, H * 0.11, '170,190,255', 0.45); c.restore(); }
+  glow(c, cx_, cy, H * 0.085, '230,236,255', 0.9);
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(cx_, cy, Math.max(1.5, H / 300), 0, 7); c.fill();
+  const k0 = chip(c, 8, H * 0.08, '電子6個（雲のように広がる）', { dark: true });
+  lead(c, (k0[0] + k0[2]) / 2, k0[3], cx_ - H * 0.1, cy - H * 0.1, true);
+  chip(c, 8, H * 0.74, 'となりの炭素', { dark: true });
+  const k = chip(c, cx_, H * 0.9, '原子核（本当は見えないほど小さい）', { al: 'c', dark: true });
+  lead(c, cx_, k[1], cx_, cy + 5, true);
+  return [cx_, cy];
+}
+function d4(c, W, H) {
+  bgDark(c, W, H, '#2a1640', '#0b0716');
+  const cx_ = W / 2, cy = H * 0.46, r = H * 0.085, Rc = 1.902 * r, ph = (1 + Math.sqrt(5)) / 2, nn = Math.hypot(1, ph), ax = 0.5, ay = 0.35;
+  const V = [];
+  for (const s1 of [-1, 1]) for (const s2 of [-1, 1]) V.push([0, s1, s2 * ph], [s1, s2 * ph, 0], [s2 * ph, 0, s1]);
+  const B = V.map(([x, y, w], i) => { const y1 = y * Math.cos(ax) - w * Math.sin(ax), z1 = y * Math.sin(ax) + w * Math.cos(ax), x2 = x * Math.cos(ay) + z1 * Math.sin(ay), z2 = -x * Math.sin(ay) + z1 * Math.cos(ay);
+    return { x: cx_ + x2 / nn * Rc, y: cy + y1 / nn * Rc, z: z2, p: i % 2 === 0 }; }).sort((a, b) => a.z - b.z);
+  glow(c, cx_, cy, Rc * 2.3, '255,150,130', 0.2);
+  for (const b of B) ball(c, b.x, b.y, r, b.p ? ['#ffd6c8', '#ff7a5c', '#6e2219'] : ['#eef2ff', '#9fb0d8', '#323c5c']);
+  const fp = B.filter((b) => b.p).pop(), fn = B.filter((b) => !b.p).pop();
+  const k1 = chip(c, 8, H * 0.09, '陽子 6個（＋の電気）', { dark: true }); lead(c, (k1[0] + k1[2]) / 2, k1[3], fp.x, fp.y, true);
+  const k2 = chip(c, W - 8, H * 0.09, '中性子 6個', { al: 'r', dark: true }); lead(c, (k2[0] + k2[2]) / 2, k2[3], fn.x, fn.y, true);
+  chip(c, cx_, H * 0.91, '原子の重さの99.97%がここ', { al: 'c', dark: true });
+  return [fp.x, fp.y];
+}
+function d5(c, W, H) {
+  bgDark(c, W, H, '#221a46', '#07060f');
+  const cx_ = W / 2, cy = H * 0.42, R = H * 0.3, r = rng(5);
+  glow(c, cx_, cy, R * 1.25, '170,140,255', 0.32);
+  c.strokeStyle = 'rgba(200,185,255,.28)'; c.lineWidth = 1.5; c.setLineDash([4, 6]); c.beginPath(); c.arc(cx_, cy, R, 0, 7); c.stroke(); c.setLineDash([]);
+  for (let k = 0; k < 46; k++) {
+    const a = r() * 6.283, d = Math.sqrt(r()) * R * 0.92, x = cx_ + Math.cos(a) * d, y = cy + Math.sin(a) * d, b = r() * 6.283, s = H * 0.018;
+    c.strokeStyle = 'rgba(230,220,255,.28)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x - Math.cos(b) * s, y - Math.sin(b) * s); c.lineTo(x + Math.cos(b) * s, y + Math.sin(b) * s); c.stroke();
+    c.fillStyle = 'rgba(240,232,255,.55)'; for (const sg of [-1, 1]) { c.beginPath(); c.arc(x + sg * Math.cos(b) * s, y + sg * Math.sin(b) * s, Math.max(1.2, H / 260), 0, 7); c.fill(); }
+  }
+  const Q = [-90, 30, 150].map((d, i) => ({ x: cx_ + Math.cos(d * Math.PI / 180) * R * 0.48, y: cy + Math.sin(d * Math.PI / 180) * R * 0.48, t: i === 2 ? 'd' : 'u' }));
+  c.strokeStyle = 'rgba(214,200,255,.85)'; c.lineWidth = Math.max(1.5, H / 220);
+  for (let i = 0; i < 3; i++) {
+    const a = Q[i], b = Q[(i + 1) % 3], dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L, amp = H * 0.016;
+    c.beginPath(); for (let k = 0; k <= 80; k++) { const t = k / 80, w = Math.sin(t * Math.PI * 16) * amp * Math.sin(t * Math.PI), x = a.x + dx * t + nx * w, y = a.y + dy * t + ny * w; if (k) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke();
+  }
+  for (const q of Q) { ball(c, q.x, q.y, H * 0.05, q.t === 'u' ? ['#fff1cf', '#ffb03b', '#7a4200'] : ['#d9fff8', '#3fc6b4', '#0b5149']);
+    c.fillStyle = '#1b1426'; c.font = `800 ${FS}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(q.t, q.x, q.y + 1); }
+  chip(c, 8, H * 0.07, 'クォーク3つ（u・u・d）', { dark: true });
+  chip(c, 8, H * 0.16, 'グルーオン：ゆれをつなぐばね', { dark: true });
+  const x0 = W * 0.08, x1 = W * 0.92, by = H * 0.8, bh = Math.max(FS * 1.5, H * 0.07);
+  c.fillStyle = '#7a5cff'; rr(c, x0, by, x1 - x0, bh, 6); c.fill();
+  c.fillStyle = '#ffb03b'; c.fillRect(x0, by, Math.max(3, (x1 - x0) * 0.01), bh);
+  c.fillStyle = '#fff'; c.font = `700 ${FS}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('閉じこめられたゆれのエネルギー 約99%', (x0 + x1) / 2, by + bh / 2 + 1);
+  const k1 = chip(c, x0, by - FS * 1.3, 'クォーク自身 約1%', { dark: true }); lead(c, x0 + 12, k1[3], x0 + 1.5, by + 2, true);
+  chip(c, W / 2, H * 0.945, '→ これが重さ（重力の出どころ）', { al: 'c', dark: true });
+  return [cx_, cy];
+}
+const DRAW = [d0, d1, d2, d3, d4, d5];
+// 絵が光・りんご・目のなれのどれで変わるか。原子・原子核・陽子は変わらないので焼き直さない
+const DEP = [(s) => `${s.light}|${s.variety}|${s.adapt}|${glWait}`, (s) => `${s.light}|${s.variety}|${s.adapt}`, (s) => s.variety, () => '', () => '', () => ''];
+const keyOf = (i) => `${i}|${DEP[i](st)}|${SW}x${SH}|${DPR}`;
+const BAKE = new Map();
+function baked(i) {
+  const key = keyOf(i);
+  let b = BAKE.get(key); if (b) return b;
+  if (BAKE.size > 16) BAKE.clear();
+  const c = document.createElement('canvas'); c.width = Math.round(SW * DPR); c.height = Math.round(SH * DPR);
+  const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0);
+  b = { c, focus: DRAW[i](x, SW, SH) }; BAKE.set(key, b); return b;
+}
+// 押した時にまとめて焼くと止まるので、手の空いた時に1段ずつ焼いておく（動いている間は待つ）
+const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 2000 }) : (f) => setTimeout(f, 300);
+let preOn = false;
+function prebake() {
+  if (preOn || !SW) return;
+  preOn = true;
+  idle(() => {
+    preOn = false;
+    const i = [1, 2, 3, 4, 5].find((k) => !BAKE.has(keyOf(k)));
+    if (i === undefined) return;
+    if (!anim && !drag) baked(i);
+    prebake();
+  });
+}
+
+/* ---------- 4. 拡大（焦点へ寄るズーム。1秒30コマまで） ---------- */
+const K = 10;
+const F0 = () => [SW * 0.46, SH * 0.52];
+function compose() {
+  if (!SW) return;
+  const i = Math.min(5, Math.floor(z + 1e-6)), f = z - i, C = [SW / 2, SH / 2];
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  $('#hint').hidden = !(i === 0 && f < 1e-6 && glOK);
+  if (f < 1e-6) {
+    if (i === 0 && glOK) { glc.style.transform = ''; glc.style.opacity = 1; glc.style.visibility = 'visible'; cv.style.visibility = 'hidden'; }
+    else { glc.style.visibility = 'hidden'; cv.style.visibility = 'visible'; cx.drawImage(baked(i).c, 0, 0, SW, SH); }
+    return;
+  }
+  const out = i === 0 && glOK ? { focus: F0() } : baked(i), inn = baked(i + 1), F = out.focus;
+  const P = [F[0] + (C[0] - F[0]) * f, F[1] + (C[1] - F[1]) * f], so = Math.pow(K, f), si = Math.pow(K, f - 1), aOut = 1 - sm((f - 0.55) / 0.4);
+  if (i === 0 && glOK) {
+    glc.style.visibility = 'visible'; glc.style.transformOrigin = '0 0';
+    glc.style.transform = `translate(${(P[0] - so * F[0]).toFixed(2)}px,${(P[1] - so * F[1]).toFixed(2)}px) scale(${so.toFixed(4)})`; glc.style.opacity = aOut.toFixed(3);
+  } else { glc.style.visibility = 'hidden'; cx.globalAlpha = aOut; cx.drawImage(out.c, P[0] - so * F[0], P[1] - so * F[1], SW * so, SH * so); cx.globalAlpha = 1; }
+  cv.style.visibility = 'visible';
+  const R = si * Math.hypot(SW, SH) / 2 * 1.02;
+  cx.save(); cx.beginPath(); cx.arc(P[0], P[1], R, 0, 7); cx.clip(); cx.globalAlpha = sm(f / 0.35);
+  cx.drawImage(inn.c, P[0] - si * C[0], P[1] - si * C[1], SW * si, SH * si); cx.restore();
+  cx.globalAlpha = cl(1 - f * 1.2); cx.lineWidth = 2; cx.strokeStyle = 'rgba(255,255,255,.9)'; cx.beginPath(); cx.arc(P[0], P[1], R, 0, 7); cx.stroke(); cx.globalAlpha = 1;
+}
+const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+function kick() { if (!rafId && !timer) rafId = requestAnimationFrame(frame); }
+function frame() {
+  rafId = 0; const t0 = performance.now(); let more = false;
+  if (anim) { const p = cl((t0 - anim.t0) / anim.dur); z = anim.a + (anim.b - anim.a) * ease(p); if (p >= 1) { z = anim.b; anim = null; } else more = true; compose(); }
+  if (glDirty && glOK && z < 1 && SW) renderGL(drag ? 0.55 : 1);
+  if (more) timer = setTimeout(() => { timer = 0; rafId = requestAnimationFrame(frame); }, Math.max(0, t0 + 1000 / 30 - 2 - performance.now()));
+}
+function go(n, instant) {
+  n = Math.max(0, Math.min(5, Math.round(n)));
+  setLevel(n);
+  if (instant || RM.matches || !SW) { anim = null; z = n; compose(); if (n === 0) glDirty = true; kick(); return; }
+  const a = z; if (Math.abs(a - n) < 1e-6) { anim = null; z = n; compose(); return; }
+  for (let k = Math.max(1, Math.floor(Math.min(a, n))); k <= Math.max(a, n); k++) baked(k);
+  anim = { a, b: n, t0: performance.now(), dur: 900 + 500 * (Math.max(1, Math.abs(n - a)) - 1) }; kick();
+}
+const zoomBy = (d) => go((anim ? anim.b : Math.round(z)) + d);
+
+/* ---------- 5. 字と、下の欄 ---------- */
+const LV = [...document.querySelectorAll('.lv')].map((el) => ({ name: el.dataset.name, hash: el.dataset.hash, size: el.querySelector('.sz').textContent.trim(), eff: el.querySelector('.eff').textContent.trim() }));
+const CAP = [
+  () => (st.light === 'green' && st.variety === 'red' ? '緑の光だけだと、赤いりんごは黒っぽく見えます。皮が返したい赤い光が、はじめから無いからです。りんごは左右になぞると回ります。'
+    : st.light === 'red' ? '赤の光だけだと、どのりんごも同じ赤い色あいになり、明るさの差だけが残ります。皮は、来た光の色しか返せないからです。'
+    : `${LNAME[st.light]}の光が皮に当たると、色素がある色の光を吸い、残りが目に届きます。りんごは左右になぞると回ります。`),
+  () => ({ red: '皮は髪の毛ほどの厚さ。表面のろうの膜が光を少しはね返し（つや）、表皮の細胞の液胞にとけたアントシアニンが緑の光を吸います。果肉の細胞のすき間が光を散らして、外へ送り返します。',
+    green: '皮は髪の毛ほどの厚さ。表面のろうの膜が光を少しはね返し（つや）、細胞の中の小さな粒（葉緑体）のクロロフィルが青と赤の光を吸います。果肉のすき間が光を散らして、外へ送り返します。',
+    yellow: '皮は髪の毛ほどの厚さ。表面のろうの膜が光を少しはね返し（つや）、細胞の中の小さな粒（色素体）のカロテノイドが青い光を吸います。果肉のすき間が光を散らして、外へ送り返します。' })[st.variety],
+  () => ({ red: 'アントシアニンは、緑の光（約520 nm）を吸う形をしています。光の粒1つのエネルギー（約2.4 eV）が、電子を1段上へ上げる分とちょうど合うからです。緑が引かれて、赤が残ります。',
+    green: 'クロロフィルは、青（約435 nm）と赤（約675 nm）の光を吸います。輪になった骨組みの電子が、その2つの色の光の粒を受け取れるからです。吸われにくい緑が残ります。',
+    yellow: 'カロテノイド（図はその1つ、β-カロテン）は、青（約450・478 nm）の光を吸います。長いくさりの上を動ける電子が、青い光の粒を受け取るからです。青が引かれて、黄が残ります。' })[st.variety],
+  () => '色素の骨組みは炭素の原子。原子の大きさは、まわりに広がる電子の雲で決まります。どの色の光を吸うかは、電子がいられる段の間かくで決まります。',
+  () => '原子のまん中の原子核。大きさは原子の数万分の1なのに、重さの99.97%がここにあります。＋6の電気が電子6個を引きとめますが、原子核の中の作りは、色にはほとんど効きません。',
+  () => '陽子はクォーク3つでできています。クォークそのものの重さは陽子の約1%。残りの約99%は、閉じこめられたクォークとグルーオンのゆれのエネルギー。これが重さ、つまり重力の出どころです。',
+];
+function setLevel(n) {
+  level = n;
+  $('#lvn').textContent = LV[n].name; $('#size').textContent = LV[n].size; $('#cap').textContent = CAP[n]();
+  document.querySelectorAll('.lv').forEach((el, i) => el.classList.toggle('on', i === n));
+  $('#zout').disabled = n === 0; $('#zin').disabled = n === 5;
+}
+function chart(el, ys, o) {
+  const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
+  const ml = o.pct ? 48 : 8, mr = 10, mt = 8, mb = 36;
+  const X = (l) => ml + (l - 380) / 350 * (W - ml - mr), Y = (v) => mt + (1 - cl(v)) * (H - mt - mb), y0 = Y(0);
+  const pts = WL.map((l, i) => `${X(l).toFixed(1)},${Y(ys[i]).toFixed(1)}`).join(' ');
+  const grid = o.pct ? [0, 0.5, 1].map((v) => `<line class="gr" x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${ml - 6}" y="${Y(v) + 4}" text-anchor="end">${v * 100}${v === 1 ? '%' : ''}</text>`).join('')
+    : `<line class="gr" x1="${ml}" x2="${W - mr}" y1="${y0}" y2="${y0}"/>`;
+  el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${o.label}"><defs><linearGradient id="${o.id}" gradientUnits="userSpaceOnUse" x1="${X(380)}" x2="${X(730)}" y1="0" y2="0">${STOPS}</linearGradient></defs>${grid}`
+    + `<polygon points="${X(380)},${y0} ${pts} ${X(730)},${y0}" fill="${o.fill}" fill-opacity=".5"/><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>`
+    + `<rect x="${X(380)}" y="${y0 + 5}" width="${X(730) - X(380)}" height="9" rx="2" fill="url(#${o.id})"/>`
+    + [400, 500, 600, 700].map((l) => `<text x="${X(l)}" y="${H - 6}" text-anchor="middle">${l}${l === 700 ? ' nm' : ''}</text>`).join('') + '</svg>';
+}
+function drawCalc() {
+  const s = N[st.light], mx = Math.max(...s), R = cheekR(), s1 = s.map((v) => v / mx), s3 = s.map((v, i) => v * R[i] / mx);
+  const a = col(st.light, R, st.adapt), w = col(st.light, ONE, st.adapt);
+  chart($('#f1'), s1, { id: 'g1', fill: 'url(#g1)', label: `${LNAME[st.light]}の光の強さを波長ごとに表したグラフ` });
+  chart($('#f2'), R, { id: 'g2', fill: css(col('sun', R, false).rgb), pct: true, label: `${VAR[st.variety].name}の頬の皮が、波長ごとに光を返す割合のグラフ` });
+  chart($('#f3'), s3, { id: 'g3', fill: css(a.rgb), label: '光と、皮が返す割合を掛けた、目に届く光のグラフ' });
+  for (const id of ['#swA', '#swA2']) $(id).style.background = css(a.rgb);
+  for (const id of ['#swW', '#swW2']) $(id).style.background = css(w.rgb);
+  const pct = Math.round(a.Y * 100);
+  $('#readout').textContent = `左＝頬の色、右＝白い紙。頬の明るさは、白い紙の${pct}%。`;
+  $('#resnote').textContent = `③ を目の3種類の感じ方で足し合わせると、この色になります。頬の明るさは白い紙の${pct}%。`;
+  $('#calcnote').textContent = `今は「${LNAME[st.light]}」×「${VAR[st.variety].name}」、目のなれは${st.adapt ? '入' : '切'}。光かりんごを変えると、3つのグラフと色が計算し直されます。`;
+  let rows = ''; for (let l = 400; l <= 700; l += 20) { const i = (l - 380) / 5; rows += `<tr><td>${l} nm</td><td>${Math.round(s1[i] * 100)}</td><td>${Math.round(R[i] * 100)}%</td><td>${Math.round(s3[i] * 100)}</td></tr>`; }
+  $('#tbl').innerHTML = `<thead><tr><th scope="col">波長</th><th scope="col">① 光</th><th scope="col">② 返す割合</th><th scope="col">③ 届く光</th></tr></thead><tbody>${rows}</tbody>`;
+}
+function setState(o) {
+  Object.assign(st, o);
+  document.querySelectorAll('[data-l]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.l === st.light)));
+  document.querySelectorAll('[data-v]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === st.variety)));
+  const ad = $('#adapt'); ad.setAttribute('aria-pressed', String(st.adapt)); ad.querySelector('b').textContent = st.adapt ? '入' : '切';
+  applyGL(); $('#cap').textContent = CAP[level](); drawCalc();
+  if (z >= 1 || anim || !glOK) compose();
+  kick(); prebake();
+}
+
+/* ---------- 6. つなぐ ---------- */
+document.querySelectorAll('[data-l]').forEach((b) => { b.querySelector('.dot').style.background = css(col(b.dataset.l, ONE, false).rgb); b.addEventListener('click', () => setState({ light: b.dataset.l })); });
+document.querySelectorAll('[data-v]').forEach((b) => { b.querySelector('.dot').style.background = css(col('sun', refl(b.dataset.v, VAR[b.dataset.v].amax * 0.85, 0.3), false).rgb); b.addEventListener('click', () => setState({ variety: b.dataset.v })); });
+$('#adapt').addEventListener('click', () => setState({ adapt: !st.adapt }));
+$('#zin').addEventListener('click', () => zoomBy(1));
+$('#zout').addEventListener('click', () => zoomBy(-1));
+$('#ladder').addEventListener('click', (e) => { const a = e.target.closest('.lv'); if (a) go(+a.dataset.i); });
+stage.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === '+') { zoomBy(1); e.preventDefault(); }
+  else if (e.key === 'ArrowLeft' || e.key === '-') { zoomBy(-1); e.preventDefault(); }
+});
+stage.addEventListener('pointerdown', (e) => { if (z !== 0 || anim || !glOK || e.button > 0) return; drag = { x: e.clientX, y0: yaw, id: e.pointerId }; try { stage.setPointerCapture(e.pointerId); } catch (_) { /* 取れなくても回せる */ } });
+stage.addEventListener('pointermove', (e) => { if (!drag || e.pointerId !== drag.id) return; yaw = drag.y0 + (e.clientX - drag.x) * 0.012; glDirty = true; kick(); });
+const endDrag = () => { if (!drag) return; drag = null; glDirty = true; kick(); };
+stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
+glc.addEventListener('webglcontextlost', (e) => { e.preventDefault(); glOK = false; glWait = true; compose(); });
+glc.addEventListener('webglcontextrestored', startGL);
+const fromHash = () => { const i = LV.findIndex((l) => l.hash === location.hash.slice(1)); if (i >= 0) go(i, true); };
+window.addEventListener('hashchange', fromHash);
+
+requestAnimationFrame(() => setTimeout(startGL, 0));
+const roStage = new ResizeObserver(() => {
+  const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h || (w === SW && h === SH)) return;
+  SW = w; SH = h; DPR = Math.min(window.devicePixelRatio || 1, 2); FS = Math.round(cl(SW / 30, 13, 17));
+  cv.width = Math.round(SW * DPR); cv.height = Math.round(SH * DPR); BAKE.clear(); glDirty = true; compose(); kick(); prebake();
+});
+roStage.observe(stage);
+const roCalc = new ResizeObserver(() => drawCalc());
+roCalc.observe($('.mult'));
+setLevel(0); setState({});
+fromHash();
+
+window.APPLE = {
+  spec: { WL, cmf, planck, xy, spd: (id) => RAW[id].slice(), VAR, refl, col, LIGHTS },
+  LEVELS: LV,
+  state: () => ({ glOK, glWait, renders: st.renders, level, z, light: st.light, variety: st.variety, adapt: st.adapt, yaw }),
+  go: (n, instant) => go(n, instant),
+  set: (o) => setState(o),
+  readGL,
+};
+}
+</script>
+</body>
+</html>

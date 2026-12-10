@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>世界のいちばん小さな単位</title>
+<meta name="description" content="物を小さく分けていくと最後に何が残るかを、5つの段で触って確かめる物理のシミュレーション。空間に張った場を指でつつくと波が広がり、重さのある場はその場で震え、二重スリットでは光が1粒ずつ点になってしま模様を作る。暗い画面に橙と青の波で描いた、場の量子論の入門の模型。">
+<style>
+:root{--bg:#0b1020;--panel:#121a33;--ink:#e8ecf6;--sub:#a3b1cf;--amber:#ffb048;--blue:#5ab4ff;--line:#27325a}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;line-height:1.75}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px}
+header{padding:16px 0 8px}
+h1{font-size:1.3rem;margin:0;letter-spacing:.04em}
+header p{margin:2px 0 0;color:var(--sub);font-size:.9rem}
+nav{position:sticky;top:0;z-index:5;background:rgba(11,16,32,.95);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;flex-wrap:wrap;gap:4px;padding:8px 8px}
+nav button{font:inherit;font-size:.85rem;color:var(--sub);background:transparent;border:1px solid var(--line);border-radius:999px;padding:3px 8px;cursor:pointer;white-space:nowrap}
+nav button[aria-current="step"]{color:#0b1020;background:var(--amber);border-color:var(--amber);font-weight:700}
+main{padding:12px 0 40px}
+section{display:none}
+section.on{display:block}
+h2{font-size:1.2rem;margin:4px 0 6px}
+.lead{margin:0 0 12px;font-size:1.02rem}
+.stage{border-radius:12px;overflow:hidden;background:#060913;border:1px solid var(--line)}
+canvas{display:block;width:100%;margin:0 auto;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:12px 0}
+.ctl button,.next{font:inherit;font-size:.95rem;color:var(--ink);background:var(--panel);border:1px solid #3a4777;border-radius:10px;padding:8px 14px;cursor:pointer}
+.ctl button[aria-pressed="true"]{background:#3a2a10;border-color:var(--amber);color:var(--amber)}
+.ctl label{display:flex;align-items:center;gap:8px;font-size:.92rem;color:var(--sub)}
+input[type=range]{width:140px;accent-color:var(--amber)}
+.out{min-height:1.75em;margin:6px 0;font-weight:700;color:var(--amber)}
+.note{color:var(--sub);font-size:.9rem;margin:10px 0}
+.legend{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:.86rem;color:var(--sub);margin:8px 0 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.next{display:block;margin:22px 0 0 auto;background:transparent;border-color:var(--amber);color:var(--amber)}
+.ladder{list-style:none;margin:0;padding:0}
+.ladder li{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.ladder li:last-child{border-bottom:none}
+.ladder svg{width:52px;height:52px}
+.ladder b{font-size:1.05rem;margin-right:10px}
+.ladder .sz{color:var(--amber);font-size:.9rem;white-space:nowrap}
+.ladder p{margin:2px 0 0;font-size:.93rem}
+.key{background:var(--panel);border-left:4px solid var(--amber);padding:10px 14px;border-radius:6px;margin:14px 0 0}
+.gap{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;background:var(--panel);border-radius:10px;padding:12px 14px;margin:0 0 12px;font-size:.93rem}
+.gap .sz{color:var(--amber);white-space:nowrap}
+.gap .far{grid-column:1 / -1;color:var(--sub);text-align:center;letter-spacing:.2em}
+.hyp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.hyp p{margin:0;font-size:.9rem}
+.tag{display:inline-block;font-size:.72rem;border:1px solid var(--sub);color:var(--sub);border-radius:4px;padding:0 5px;margin-right:6px;vertical-align:1px}
+footer{color:var(--sub);font-size:.82rem;border-top:1px solid var(--line);padding:14px 0 30px}
+footer p{margin:4px 0}
+footer a{color:var(--blue)}
+sup{font-size:.7em}
+</style>
+<link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="最小単位">
+<meta property="og:type" content="website">
+<meta property="og:title" content="世界のいちばん小さな単位">
+<meta property="og:description" content="物を小さく分けていくと、最後に何が残るのか。りんごからクォークまで、5つの段でさわって確かめる理科の模型です。">
+<meta property="og:image" content="https://ai-naiseika.github.io/saisho-tani/ogp.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header class="wrap">
+  <h1>世界のいちばん小さな単位</h1>
+  <p>物を小さく分けていくと、最後に何が残る？ —— 場とさざ波のシミュレーション</p>
+</header>
+<nav><div class="wrap">
+  <button data-go="scale">①小さく</button>
+  <button data-go="field">②場</button>
+  <button data-go="mass">③重さ</button>
+  <button data-go="slit">④波と粒</button>
+  <button data-go="beyond">⑤その先</button>
+</div></nav>
+<main class="wrap">
+
+<section id="scale">
+  <h2>どこまで小さく分けられる？</h2>
+  <p class="lead">物を小さく分けていくと、最後は「小さな玉」ではなく、<b>「場」のさざ波</b>にたどり着きます。その下は、まだ誰も知りません。</p>
+  <ol class="ladder">
+    <li><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="15" fill="#d9473f"/><path d="M24 13c0-4 2-6 5-7" stroke="#8a5a32" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M26 11c4-4 9-3 10 0-4 3-8 3-10 0z" fill="#5aa84a"/></svg>
+      <div><b>りんご</b><span class="sz">0.1 m</span><p>目に見える世界。</p></div></li>
+    <li><svg viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="g-at"><stop offset="0" stop-color="#5ab4ff" stop-opacity=".8"/><stop offset="1" stop-color="#5ab4ff" stop-opacity="0"/></radialGradient></defs><circle cx="24" cy="24" r="22" fill="url(#g-at)"/><circle cx="24" cy="24" r="2.2" fill="#ffb048"/></svg>
+      <div><b>原子</b><span class="sz">10<sup>−10</sup> m</span><p>まん中に原子核。そのまわりに、電子の波が雲のように広がる。</p></div></li>
+    <li><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#060913" stroke-width="1"><circle cx="20" cy="17" r="6" fill="#8f9bb8"/><circle cx="29" cy="17" r="6" fill="#ffb048"/><circle cx="15" cy="25" r="6" fill="#ffb048"/><circle cx="33" cy="25" r="6" fill="#8f9bb8"/><circle cx="24" cy="25" r="6" fill="#8f9bb8"/><circle cx="19" cy="33" r="6" fill="#8f9bb8"/><circle cx="29" cy="33" r="6" fill="#ffb048"/></g></svg>
+      <div><b>原子核</b><span class="sz">10<sup>−14</sup> m</span><p>陽子と中性子のかたまり。原子の1万〜10万分の1の大きさ。</p></div></li>
+    <li><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="25" r="20" fill="#ffb048" fill-opacity=".14" stroke="#ffb048" stroke-opacity=".5"/><path d="M24 12L13 32L35 32Z" fill="none" stroke="#e8ecf6" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="2 2"/><circle cx="24" cy="12" r="4" fill="#ff6b6b"/><circle cx="13" cy="32" r="4" fill="#6bdc8b"/><circle cx="35" cy="32" r="4" fill="#6ba8ff"/></svg>
+      <div><b>陽子</b><span class="sz">10<sup>−15</sup> m</span><p>中にクォークが3つ。3つの重さを足しても、陽子の重さの約1%。残りは、閉じこめられた場のエネルギー。</p></div></li>
+    <li><svg viewBox="0 0 48 48" aria-hidden="true"><path id="ic-wave" fill="none" stroke="#ffb048" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      <div><b>クォーク・電子</b><span class="sz">10<sup>−18</sup> m より小さい</span><p>いくら調べても大きさが見つからない。いまの物理では、小さな玉ではなく<b>「場のさざ波」</b>と考えます。</p></div></li>
+    <li><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="#a3b1cf" stroke-dasharray="1.5 3"/><text x="24" y="32" text-anchor="middle" font-size="24" font-weight="700" fill="#a3b1cf">?</text></svg>
+      <div><b>その先</b><span class="sz">1.6×10<sup>−35</sup> m</span><p>プランク長。重力と量子の両方が効いてくるはずの長さ。加速器で見えているのは約10<sup>−20</sup> m まで。そこからここまでは、まだ誰も見ていません。</p></div></li>
+  </ol>
+  <p class="key">コンピューターの最小単位は「0か1（ビット）」。世界の最小単位は、いまわかっている所では<b>「場のさざ波のひと粒（量子）」</b>です。</p>
+  <button class="next" data-go="field">② 場をつついてみる ›</button>
+</section>
+
+<section id="field">
+  <h2>場（ば）をつつく</h2>
+  <p class="lead">空間には、目に見えない「場」がすみずみまで張っています。<b>指でつついてみてください。</b></p>
+  <div class="stage"><canvas id="cv-field" aria-label="場の波のシミュレーション。押した所から波が広がる"></canvas></div>
+  <div class="legend"><span><i style="background:#ffb048"></i>場が持ち上がった所</span><span><i style="background:#5ab4ff"></i>へこんだ所</span></div>
+  <p class="note">広がる波は、重さ0の場の波。光（電磁場の波）と同じく、いちばん速い速さで進みます。いまの物理（標準模型）では、場は、粒の種類で数えると17種類（電子の場・クォークの場・光の場…）。原子でできた物はすべて、そのさざ波の組み合わせです。</p>
+  <button class="next" data-go="mass">③ 重さとは何か ›</button>
+</section>
+
+<section id="mass">
+  <h2>重さとは「その場で震えていられること」</h2>
+  <p class="lead">上は重さ0の場、下は重さのある場。<b>同じようにつつくと、上は飛び去り、下はその場で震えつづけます。</b>止まっている粒とは、この「その場の震え」です。</p>
+  <div class="stage"><canvas id="cv-mass" aria-label="重さ0の場と重さのある場を上下に並べたシミュレーション"></canvas></div>
+  <div class="ctl">
+    <button id="mass-poke">真ん中をつつく</button>
+    <button id="mass-race">押し出して競走</button>
+    <label>軽い<input id="mass-m" type="range" min="0.25" max="0.7" step="0.05" value="0.5" aria-label="下の場の重さ">重い</label>
+  </div>
+  <p class="out" id="mass-out" aria-live="polite"></p>
+  <p class="note">重いほど速く震えます（重さ＝止まっている時のエネルギー＝震えの速さ。E＝mc² と E＝hν）。押し出すと重い方が遅れ、どんなに強く押しても、重さのある物は光を追い越せません。</p>
+  <button class="next" data-go="slit">④ 波か、粒か ›</button>
+</section>
+
+<section id="slit">
+  <h2>波か、粒か</h2>
+  <p class="lead">光を、すき間が2つある壁に当てます。<b>波は両方のすき間を同時に通って重なり合います。でもスクリーンに届く時は、いつも「1つの点」。</b></p>
+  <div class="stage"><canvas id="cv-slit" aria-label="二つのすき間を通る光の波と、スクリーンに見つかった点"></canvas></div>
+  <div class="legend"><span>左から光 → 壁の2つのすき間 → 右の黒い帯がスクリーン（見つかった点）</span></div>
+  <div class="ctl">
+    <button id="slit-close" aria-pressed="false">片方をふさぐ</button>
+    <button id="slit-hide" aria-pressed="false">波をかくす</button>
+    <button id="slit-again">点を消して、もう一度</button>
+  </div>
+  <p class="out" id="slit-out" aria-live="polite"></p>
+  <p class="note">点は、波の強い所ほど出やすい（量子力学の決まり）。だから点が集まると、波のしま模様が現れます。量子コンピューターの「見ると0か1に決まる」も、同じ決まりです。</p>
+  <button class="next" data-go="beyond">⑤ その先は？ ›</button>
+</section>
+
+<section id="beyond">
+  <h2>その先は、まだ誰も知らない</h2>
+  <p class="lead">「これ以上分けられない最小の単位」が本当にあるのか —— 答えは出ていません。</p>
+  <div class="gap">
+    <span>いま見えている所</span><span><span class="sz">約10<sup>−20</sup> m</span>（世界最大の加速器 LHC）</span>
+    <span class="far">… あと15桁 …</span>
+    <span>プランク長</span><span><span class="sz">1.6×10<sup>−35</sup> m</span>（重力と量子が両方効くはずの長さ）</span>
+  </div>
+  <p>重力だけは、まだ「場のさざ波」の仲間に入れられていません。重力の波（時空のさざ波）は2015年に見つかりましたが、そのひと粒（重力子）は見つかっていません。</p>
+  <div class="stage"><canvas id="cv-beyond" aria-label="二つの仮説の絵。左は震えるひも、右は空間のつぶの網目"></canvas></div>
+  <div class="hyp">
+    <p><span class="tag">仮説</span><b>ひも（弦理論）</b><br>いちばん小さな物は、震える小さな「ひも」。震え方の違いが、粒の違い。</p>
+    <p><span class="tag">仮説</span><b>空間のつぶ（ループ量子重力）</b><br>空間そのものが、つぶつぶの網目でできている。</p>
+  </div>
+  <p class="note">どちらも、まだ実験で確かめられていません。絵は考え方のイメージで、計算ではありません。</p>
+</section>
+
+</main>
+<footer class="wrap">
+  <p><b>この画面の作り</b>　②〜④の波は、空間を細かい升目に分け、場の方程式（クライン－ゴルドン方程式）で計算しています。升目は計算の都合で、空間が升目でできているという意味ではありません。本物の研究でも、陽子の重さをスーパーコンピューターで計算する時（格子QCD）に同じ考え方を使います。④の点は、波の強さに比例した確率で打っています。数字はおおよその値です。</p>
+  <p>同じシリーズ：<a href="douga.html" style="white-space:nowrap">動画で見る 世界の最小単位</a>・<a href="ringo.html" style="white-space:nowrap">拡大でつながるりんご</a></p>
+  <p><b>ご利用にあたって</b>：このページのご利用は自己責任でお願いします。物理の説明は、作成時点の公開情報をもとに、たとえや簡単な絵で言いかえたものです。正確さや最新であることを保証するものではありません。このページは外へ何も送らず、記録も残しません。</p>
+  <p><a href="https://ai-naiseika.github.io/">制作：AI内製化工房 MITA ›</a></p>
+</footer>
+
+<script>
+'use strict';
+const DT = 0.5;
+const $ = (s) => document.querySelector(s);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* 場の計算：升目の上のクライン－ゴルドン方程式（重さ m）。縁の n 升は波を吸う帯で、画面には出さない */
+function makeField(vw, vh, n, m) {
+  const w = vw + 2 * n, h = vh + 2 * n, N = w * h;
+  const F = { vw, vh, n, w, h, m: m || 0, t: 0, src: null, post: null,
+    phi: new Float32Array(N), pi: new Float32Array(N), base: new Float32Array(N), damp: new Float32Array(N), wall: new Uint8Array(N) };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const d = Math.min(x, w - 1 - x, y, h - 1 - y);
+    F.base[y * w + x] = d < n ? 1 - 0.14 * ((n - d) / n) ** 2 : 1;
+  }
+  F.damp.set(F.base);
+  return F;
+}
+function applyWalls(F) { for (let i = 0; i < F.damp.length; i++) F.damp[i] = F.wall[i] ? 0 : F.base[i]; }
+function clearField(F) { F.phi.fill(0); F.pi.fill(0); F.t = 0; }
+function step(F, k) {
+  const { w, h, phi, pi, damp } = F, mm = 4 + F.m * F.m;
+  for (let s = 0; s < k; s++) {
+    for (let y = 1; y < h - 1; y++) {
+      for (let i = y * w + 1, e = y * w + w - 1; i < e; i++) {
+        pi[i] = (pi[i] + DT * (phi[i - 1] + phi[i + 1] + phi[i - w] + phi[i + w] - mm * phi[i])) * damp[i];
+      }
+    }
+    if (F.src) F.src(F);
+    for (let y = 1; y < h - 1; y++) {
+      for (let i = y * w + 1, e = y * w + w - 1; i < e; i++) phi[i] = (phi[i] + DT * pi[i]) * damp[i];
+    }
+    F.t += DT;
+    if (F.post) F.post(F);
+  }
+}
+function poke(F, gx, gy, A, s) {
+  const r = Math.ceil(3 * s), { w, phi, wall } = F;
+  for (let y = Math.max(1, gy - r); y <= Math.min(F.h - 2, gy + r); y++)
+    for (let x = Math.max(1, gx - r); x <= Math.min(F.w - 2, gx + r); x++) {
+      const i = y * w + x;
+      if (!wall[i]) phi[i] += A * Math.exp(-((x - gx) ** 2 + (y - gy) ** 2) / (2 * s * s));
+    }
+}
+/* 升目と時間の刻みに合わせた震えの速さ（波数 k）。φ の刻みと π の半刻みのずれまで合わせ、右へ進む波だけを作る */
+function lattOmega(m, k) { const W = Math.sqrt(m * m + 4 * Math.sin(k / 2) ** 2); return { W, om: (2 / DT) * Math.asin(DT * W / 2) }; }
+function vGroup(m, k) { const { W } = lattOmega(m, k); return Math.sin(k) / (W * Math.sqrt(1 - (DT * W / 2) ** 2)); }
+function packet(F, gx, gy, A, sx, sy, k) {
+  const { W, om } = lattOmega(F.m, k), { w, phi, pi } = F, rx = Math.ceil(3 * sx), ry = Math.ceil(3 * sy);
+  for (let y = Math.max(1, gy - ry); y <= Math.min(F.h - 2, gy + ry); y++)
+    for (let x = Math.max(1, gx - rx); x <= Math.min(F.w - 2, gx + rx); x++) {
+      const dx = x - gx, dy = y - gy, g = A * Math.exp(-(dx * dx) / (2 * sx * sx) - (dy * dy) / (2 * sy * sy));
+      phi[y * w + x] += g * Math.cos(k * dx);
+      pi[y * w + x] += g * W * Math.sin(k * dx + om * DT / 2);
+    }
+}
+function centroid(F) {
+  const { w, n, vw, vh, phi, pi } = F, m2 = F.m * F.m;
+  let E = 0, X = 0;
+  for (let vy = 0; vy < vh; vy++)
+    for (let vx = 0, i = (vy + n) * w + n; vx < vw; vx++, i++) {
+      const gx = phi[i + 1] - phi[i - 1], gy = phi[i + w] - phi[i - w];
+      const e = pi[i] * pi[i] + 0.25 * (gx * gx + gy * gy) + m2 * phi[i] * phi[i];
+      E += e; X += e * vx;
+    }
+  return E > 1e-9 ? X / E : -1;
+}
+
+/* 絵：橙＝持ち上がり・青＝へこみ。少し斜めの光で膜の凹凸を見せる */
+function paint(F, img, gain) {
+  const { w, n, vw, vh, phi, wall } = F, d = img.data, sg = gain * 22;
+  let p = 0, mx = 0;
+  for (let vy = 0; vy < vh; vy++) {
+    for (let vx = 0, i = (vy + n) * w + n; vx < vw; vx++, i++, p += 4) {
+      if (wall[i]) { d[p] = 150; d[p + 1] = 162; d[p + 2] = 190; d[p + 3] = 255; continue; }
+      const a = phi[i] * gain, ab = a < 0 ? -a : a, t = a / (1 + ab);
+      if (ab > mx) mx = ab;
+      const s = (phi[i - 1] - phi[i + 1] + phi[i - w] - phi[i + w]) * sg;
+      if (t >= 0) { d[p] = 11 + t * 244 + s; d[p + 1] = 16 + t * 160 + s; d[p + 2] = 32 + t * 40 + s; }
+      else { d[p] = 11 - t * 69 + s; d[p + 1] = 16 - t * 154 + s; d[p + 2] = 32 - t * 223 + s; }
+      d[p + 3] = 255;
+    }
+  }
+  return mx;
+}
+class Layer {
+  constructor(F) { this.F = F; this.c = document.createElement('canvas'); this.c.width = F.vw; this.c.height = F.vh; this.x = this.c.getContext('2d'); this.img = this.x.createImageData(F.vw, F.vh); }
+  draw(ctx, gain, x, y, w, h) {
+    const mx = paint(this.F, this.img, gain);
+    this.x.putImageData(this.img, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(this.c, x, y, w, h);
+    return mx;
+  }
+}
+const ro = new ResizeObserver((es) => { for (const e of es) e.target.view.dirty = true; wake(); });
+class View {
+  constructor(cv, UW, UH) {
+    this.cv = cv; this.ctx = cv.getContext('2d'); this.UW = UW; this.UH = UH; this.sc = 1; this.r = 1; this.dirty = true;
+    // 指で触る絵が画面より高いと、絵の上ではページを巻けず閉じこめられる。高さを画面の6割までに
+    cv.style.aspectRatio = UW + ' / ' + UH; cv.style.maxWidth = `calc(60vh * ${UW / UH})`; cv.view = this; ro.observe(cv);
+  }
+  prep() {
+    if (!this.dirty) return;
+    const cw = this.cv.clientWidth;
+    if (!cw) return;
+    // 場の絵は横220升ほどしかないので、描く紙を横600画素より大きくしても細かくならず、重くなるだけ
+    this.dirty = false; this.r = Math.min(1.5, window.devicePixelRatio || 1, 600 / cw);
+    const W = Math.round(cw * this.r), H = Math.round(cw * this.r * this.UH / this.UW);
+    if (this.cv.width !== W || this.cv.height !== H) { this.cv.width = W; this.cv.height = H; }
+    this.sc = W / this.UW;
+  }
+  px(u) { return Math.round(u * this.sc); }
+  onPoint(fn) {
+    let down = false, last = 0;
+    const at = (e) => { const b = this.cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * this.UW, (e.clientY - b.top) / b.height * this.UH]; };
+    this.cv.addEventListener('pointerdown', (e) => { e.preventDefault(); down = true; last = e.timeStamp; if (this.cv.setPointerCapture) this.cv.setPointerCapture(e.pointerId); fn(...at(e), true); });
+    this.cv.addEventListener('pointermove', (e) => { if (!down || e.timeStamp - last < 70) return; last = e.timeStamp; fn(...at(e), false); });
+    for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) this.cv.addEventListener(k, () => { down = false; });
+  }
+}
+
+/* コマ送り：1秒30コマまで。動く物が無くなれば止まり、押されたら起きる */
+let cur = null, pending = false, nextAt = 0;
+function wake() {
+  if (pending || !cur || document.hidden) return;
+  pending = true;
+  setTimeout(() => requestAnimationFrame(run), Math.max(0, nextAt - performance.now() - 8));
+}
+function run(now) {
+  pending = false;
+  if (!cur || document.hidden) return;
+  nextAt = now + 1000 / 30;
+  if (cur.tick(now)) wake();
+}
+document.addEventListener('visibilitychange', wake);
+
+const scenes = {};
+scenes.scale = { tick() { return false; } };
+
+scenes.field = (() => {
+  const VW = 220, VH = 136, N = 18, GAIN = 6;
+  const F = makeField(VW, VH, N), L = new Layer(F), V = new View($('#cv-field'), VW, VH);
+  let touched = false, auto = [], quiet = 0;
+  const pokeAt = (ux, uy, A) => { poke(F, Math.round(ux) + N, Math.round(uy) + N, A, 2.5); quiet = 0; wake(); };
+  const stopAuto = () => { auto.forEach(clearTimeout); auto = []; };
+  V.onPoint((ux, uy, first) => { if (!touched) { touched = true; stopAuto(); } pokeAt(ux, uy, first ? 1.2 : 0.6); });
+  return {
+    F,
+    enter() {
+      if (touched || reduce) return;
+      stopAuto();
+      for (const [x, y, ms] of [[110, 68, 300], [62, 44, 2900], [160, 96, 5500]]) auto.push(setTimeout(() => pokeAt(x, y, 1.2), ms));
+    },
+    leave: stopAuto,
+    tick() {
+      V.prep(); step(F, 4);
+      const mx = L.draw(V.ctx, GAIN, 0, 0, V.cv.width, V.cv.height);
+      quiet = mx < 0.01 ? quiet + 1 : 0;
+      return quiet < 3;
+    },
+  };
+})();
+
+scenes.mass = (() => {
+  const VW = 220, VH = 46, N = 16, GAP = 8, GAIN = 3, K = 0.4;
+  const FA = makeField(VW, VH, N, 0), FB = makeField(VW, VH, N, 0.5);
+  const LA = new Layer(FA), LB = new Layer(FB), V = new View($('#cv-mass'), VW, VH * 2 + GAP);
+  const out = $('#mass-out'), slider = $('#mass-m');
+  let race = null, mode = '', quiet = 0, said = '';
+  const say = (s) => { if (s !== said) { out.textContent = s; said = s; } };
+  const reset = () => { clearField(FA); clearField(FB); quiet = 0; };
+  function launch() {
+    reset();
+    for (const F of [FA, FB]) packet(F, N + 20, N + VH / 2, 0.6, 8, 8, K);
+    race = { a0: centroid(FA), b0: centroid(FB), done: false }; mode = 'race';
+    say('…'); wake();
+  }
+  function pokeBoth() {
+    reset();
+    for (const F of [FA, FB]) poke(F, N + VW / 2, N + VH / 2, 0.8, 7);
+    race = null; mode = 'poke';
+    say('上はすぐ飛び去り、下はその場で震えつづけます。'); wake();
+  }
+  slider.addEventListener('input', () => { FB.m = +slider.value; if (mode === 'race') launch(); else pokeBoth(); });
+  $('#mass-race').addEventListener('click', launch);
+  $('#mass-poke').addEventListener('click', pokeBoth);
+  V.onPoint((ux, uy, first) => {
+    const top = uy < VH + GAP / 2, F = top ? FA : FB, vy = Math.max(0, Math.min(VH - 1, top ? uy : uy - VH - GAP));
+    poke(F, Math.round(ux) + N, Math.round(vy) + N, first ? 0.8 : 0.5, 6);
+    race = null; mode = 'poke'; quiet = 0; wake();
+  });
+  function tri(ctx, x, y, s) { ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x - s, y + s * 0.4); ctx.lineTo(x + s, y + s * 0.4); ctx.closePath(); ctx.fill(); }
+  return {
+    FA, FB, K, launch, pokeBoth,
+    enter() { if (!mode && !reduce) pokeBoth(); },
+    tick() {
+      // 重さのある場はその場で速く震える。1コマで進める時間を短くし、震えを1秒に4回ほどの見える速さにする
+      V.prep(); step(FA, 3); step(FB, 3);
+      const ctx = V.ctx, W = V.cv.width, H = V.cv.height, yB = V.px(VH + GAP), r = V.r;
+      ctx.fillStyle = '#27325a'; ctx.fillRect(0, 0, W, H);
+      const ma = LA.draw(ctx, GAIN, 0, 0, W, V.px(VH));
+      const mb = LB.draw(ctx, GAIN, 0, yB, W, H - yB);
+      ctx.font = `${Math.round(12 * r)}px system-ui, sans-serif`; ctx.fillStyle = 'rgba(232,236,246,.85)'; ctx.textBaseline = 'top';
+      ctx.fillText('重さ0の場（光と同じ）', 6 * r, 4 * r);
+      ctx.fillText('重さのある場', 6 * r, yB + 4 * r);
+      if (race && !race.done) {
+        const a = centroid(FA), b = centroid(FB), da = a - race.a0, db = b - race.b0;
+        ctx.fillStyle = '#ffb048';
+        if (a > 0) tri(ctx, V.px(a), V.px(VH) - 5 * r, 5 * r);
+        if (b > 0) tri(ctx, V.px(b), H - 5 * r, 5 * r);
+        if (a < 0 || a > VW - 30) race.done = true;
+        else if (da > 25) say(`重さのある方は、光の約 ${Math.round(100 * db / da)}% の速さ`);
+      }
+      quiet = Math.max(ma, mb) < 0.01 ? quiet + 1 : 0;
+      return quiet < 3;
+    },
+  };
+})();
+
+scenes.slit = (() => {
+  const VW = 200, VH = 130, N = 18, STRIP = 46, WX = 60, D = 44, A = 5, OM = 0.8, SX = 188, GAIN = 10, MAXD = 3000, SRC = N + 3;
+  const F = makeField(VW, VH, N), L = new Layer(F), V = new View($('#cv-slit'), VW + STRIP, VH);
+  const I = new Float32Array(VH), cum = new Float32Array(VH), dots = new Float32Array(MAXD * 2);
+  const dc = document.createElement('canvas'), dx = dc.getContext('2d'), out = $('#slit-out'), cy = N + VH / 2;
+  let nd = 0, warm = 0, closed = false, hide = false, acc = 0, said = '', dotSc = 0, frames = 0;
+  const say = (s) => { if (s !== said) { out.textContent = s; said = s; } };
+  F.src = (F) => {
+    const a = DT * 0.5 * Math.min(1, F.t / 30) * Math.sin(OM * F.t);
+    for (let y = 1, i = F.w + SRC; y < F.h - 1; y++, i += F.w) F.pi[i] += a;
+  };
+  F.post = (F) => {
+    const { phi, w } = F;
+    for (let vy = 0, i = N * w + N + SX; vy < VH; vy++, i += w) I[vy] += 0.01 * (phi[i] * phi[i] - I[vy]);
+  };
+  function walls() {
+    for (let y = 0; y < F.h; y++) for (let x = N + WX; x < N + WX + 2; x++) {
+      const open = Math.abs(y - (cy - D / 2)) <= (A - 1) / 2 || (!closed && Math.abs(y - (cy + D / 2)) <= (A - 1) / 2);
+      F.wall[y * F.w + x] = open ? 0 : 1;
+    }
+    applyWalls(F);
+  }
+  function restart(delay) { I.fill(0); nd = 0; acc = 0; warm = F.t + delay; dotSc = 0; }
+  function sample() {
+    let tot = 0;
+    for (let y = 0; y < VH; y++) { tot += I[y]; cum[y] = tot; }
+    const u = Math.random() * tot;
+    let y = 0;
+    while (y < VH - 1 && cum[y] < u) y++;
+    return y + Math.random() - 0.5;
+  }
+  function dot(k) {
+    const s = Math.max(2, Math.round(V.sc * 0.7));
+    dx.fillRect(Math.round(dots[2 * k] * V.sc), Math.round((dots[2 * k + 1] + 0.5) * V.sc - s / 2), s, s);
+  }
+  function redrawDots() {
+    dc.width = V.cv.width - V.px(VW); dc.height = V.cv.height; dotSc = V.sc;
+    dx.fillStyle = 'rgba(255,176,72,.9)';
+    for (let k = 0; k < nd; k++) dot(k);
+  }
+  function hist(ctx, x0, w) {
+    const b = new Float32Array(VH);
+    for (let k = 0; k < nd; k++) { const y = Math.round(dots[2 * k + 1]); if (y >= 0 && y < VH) b[y]++; }
+    let mx = 0;
+    const sm = b.map((_, y) => { let s = 0; for (let j = -2; j <= 2; j++) s += b[Math.min(VH - 1, Math.max(0, y + j))]; if (s > mx) mx = s; return s; });
+    ctx.strokeStyle = 'rgba(232,236,246,.9)'; ctx.lineWidth = 1.5 * V.r; ctx.beginPath();
+    sm.forEach((s, y) => { const X = x0 + 2 * V.r + (w - 4 * V.r) * s / mx, Y = (y + 0.5) * V.sc; if (y) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); });
+    ctx.stroke();
+  }
+  walls(); restart(280);
+  const bClose = $('#slit-close'), bHide = $('#slit-hide');
+  bClose.addEventListener('click', () => { closed = !closed; bClose.setAttribute('aria-pressed', closed); walls(); restart(200); wake(); });
+  bHide.addEventListener('click', () => { hide = !hide; bHide.setAttribute('aria-pressed', hide); wake(); });
+  $('#slit-again').addEventListener('click', () => { restart(Math.max(0, warm - F.t)); wake(); });
+  return {
+    F, I, sample, nd: () => nd,
+    setClosed(b) { closed = b; walls(); restart(200); },
+    tick() {
+      V.prep(); step(F, 5); frames++;
+      const ctx = V.ctx, W = V.cv.width, H = V.cv.height, fw = V.px(VW);
+      L.draw(ctx, hide ? 0 : GAIN, 0, 0, fw, H);
+      ctx.fillStyle = 'rgba(232,236,246,.5)'; ctx.fillRect(V.px(SX), 0, Math.max(1, Math.round(V.r)), H);
+      ctx.fillStyle = '#05070f'; ctx.fillRect(fw, 0, W - fw, H);
+      if (dotSc !== V.sc || dc.height !== H) redrawDots();
+      if (F.t > warm && nd < MAXD) {
+        acc += nd < 20 ? 0.15 : nd < 150 ? 0.8 : 6;
+        for (; acc >= 1 && nd < MAXD; acc--, nd++) { dots[2 * nd] = 4 + Math.random() * (STRIP - 8); dots[2 * nd + 1] = sample(); dot(nd); }
+      }
+      ctx.drawImage(dc, fw, 0);
+      if (nd >= MAXD) hist(ctx, fw, W - fw);
+      const tail = hide ? '（波はかくしています。実験で見えるのは、この点だけ）' : '';
+      if (F.t <= warm) say('光がスクリーンに届くのを待っています…');
+      else if (nd < MAXD) { if (frames % 6 === 0) say(`見つかった点：${nd} 個${tail}`); }
+      else say(closed ? `${MAXD} 個。すき間が1つだと、しま模様は出ません。` : `${MAXD} 個。点の多い所と少ない所が、しま模様になりました。`);
+      return true;
+    },
+  };
+})();
+
+scenes.beyond = (() => {
+  const V = new View($('#cv-beyond'), 2, 1);
+  let seed = 11;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const P = Array.from({ length: 22 }, () => [0.12 + 0.76 * rnd(), 0.12 + 0.76 * rnd(), rnd() * 6.283]);
+  const E = [];
+  P.forEach((p, i) => {
+    P.map((q, j) => [j, (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2]).filter(([j]) => j !== i).sort((a, b) => a[1] - b[1]).slice(0, 3)
+      .forEach(([j]) => { if (!E.some(([a, b]) => (a === i && b === j) || (a === j && b === i))) E.push([i, j]); });
+  });
+  return {
+    tick(now) {
+      V.prep();
+      const ctx = V.ctx, s = V.sc, r = V.r, t = reduce ? 0 : now / 1000;
+      ctx.fillStyle = '#060913'; ctx.fillRect(0, 0, V.cv.width, V.cv.height);
+      ctx.fillStyle = '#27325a'; ctx.fillRect(Math.round(s) - 1, 0, 2, V.cv.height);
+      const n = 2 + (Math.floor(t / 5) % 4);
+      ctx.strokeStyle = '#ffb048'; ctx.lineWidth = 2.5 * r; ctx.beginPath();
+      for (let j = 0; j <= 160; j++) {
+        const th = j / 160 * 6.2832, R = 0.27 * s * (1 + 0.12 * Math.sin(n * th + 2.4 * t) + 0.05 * Math.sin((n + 2) * th - 3.3 * t));
+        const X = 0.5 * s + R * Math.cos(th), Y = 0.5 * s + R * Math.sin(th);
+        if (j) ctx.lineTo(X, Y); else ctx.moveTo(X, Y);
+      }
+      ctx.stroke();
+      const pos = P.map(([x, y, ph]) => [s + (x + 0.012 * Math.sin(1.7 * t + ph)) * s, (y + 0.012 * Math.cos(1.3 * t + ph)) * s]);
+      ctx.strokeStyle = 'rgba(90,180,255,.6)'; ctx.lineWidth = 1.5 * r; ctx.beginPath();
+      for (const [a, b] of E) { ctx.moveTo(pos[a][0], pos[a][1]); ctx.lineTo(pos[b][0], pos[b][1]); }
+      ctx.stroke();
+      ctx.fillStyle = '#cfe3ff';
+      for (const [x, y] of pos) { ctx.beginPath(); ctx.arc(x, y, 3 * r, 0, 6.2832); ctx.fill(); }
+      return !reduce;
+    },
+  };
+})();
+
+(() => {
+  const pts = [];
+  for (let x = 4; x <= 44; x += 0.5) pts.push(`${x},${(24 - 14 * Math.exp(-(((x - 24) / 8) ** 2)) * Math.cos((x - 24) * 0.9)).toFixed(2)}`);
+  $('#ic-wave').setAttribute('d', 'M' + pts.join('L'));
+})();
+
+/* 段ごとに履歴へ積む。端末の「戻る」で1段ずつ戻り、最初の段で戻ればページを出る。開き直した時は最初から */
+function show(id) {
+  if (!scenes[id]) id = 'scale';
+  if (cur && cur.leave) cur.leave();
+  for (const s of document.querySelectorAll('main section')) s.classList.toggle('on', s.id === id);
+  for (const b of document.querySelectorAll('nav button')) { if (b.dataset.go === id) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }
+  cur = scenes[id];
+  window.scrollTo(0, 0);
+  if (cur.enter) cur.enter();
+  wake();
+}
+// 窓（iframe）の中で開かれた時は、親のページの「戻る」と混ざるので履歴に積まない
+const framed = window.self !== window.top;
+function go(id) { if (cur === scenes[id]) return; if (!framed) history.pushState({ s: id }, '', '#' + id); show(id); }
+addEventListener('popstate', (e) => show((e.state && e.state.s) || 'scale'));
+for (const b of document.querySelectorAll('[data-go]')) b.addEventListener('click', () => go(b.dataset.go));
+if (!framed) history.replaceState({ s: 'scale' }, '', location.pathname + location.search);
+show('scale');
+window.SIM = { DT, makeField, step, poke, packet, centroid, vGroup, scenes };
+</script>
+</body>
+</html>

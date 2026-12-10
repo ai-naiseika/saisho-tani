@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<title>動画で見る 世界の最小単位</title>
+<meta name="description" content="物を小さく分けていくと最後に何が残るかを、字幕つきの約4分のアニメで見せる説明。りんごから原子・陽子・クォークへ、目に見えないトランポリン（場）の波、重さの正体、二重スリットの点と波、重力と、まだ分からない先までを5つの章で。音なしで、止める・戻す・章へ飛ぶができる教育番組のような画面。">
+<style>
+/* VOICE   理科の教育番組。短い字幕と、大きく動く1枚の絵
+   IDEA    夜の映写室で流す、字幕つきの短編アニメ
+   PICTURE 16:9 の画面いっぱいに、場の波・ビーズのくさり・二重スリット・時空のゆがみ
+   COLOUR  深いすみれ色の画面。波の山は桃、谷は空色、見どころはレモン色
+   TYPE    端末に入っている丸ゴシック系だけ（外から読まない）。字幕は大きく
+   LAYOUT  画面→字幕→章の帯→操作。下に、まとめと台本 */
+:root{color-scheme:light dark;--bg:#f1edf8;--ink:#1d1533;--sub:#4a4066;--card:#fff;--acc:#ffe066;
+  --font:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#120d22;--ink:#efeaff;--sub:#b9b0d6;--card:#1d1633}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:#120d22;--ink:#efeaff;--sub:#b9b0d6;--card:#1d1633}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);overflow-x:clip}
+header{max-width:960px;margin:auto;padding:18px max(4vw,16px) 12px}
+h1{font-size:clamp(24px,4vw,38px);line-height:1.15;margin:0 0 4px;text-wrap:balance}
+.lead{margin:0;color:var(--sub)}
+.player{background:#1b1433;color:#f4f0ff;padding:10px max(3vw,10px) 14px;position:relative}
+.wrap{width:min(100%,960px,calc((100vh - 210px) * 16 / 9));margin:auto}
+@supports (height:100svh){.wrap{width:min(100%,960px,calc((100svh - 210px) * 16 / 9))}}
+@media (orientation:landscape) and (max-height:520px){.wrap{width:min(100%,calc((100svh - 150px) * 16 / 9))}}
+.stage{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:radial-gradient(ellipse 67% 119% at 50% 46%,#2b2050 9%,#130e25 100%);cursor:pointer}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.big{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:10px;min-height:56px;padding:0 28px;border:0;border-radius:999px;background:var(--acc);color:#1b1433;font:700 clamp(17px,2.4vw,24px) var(--font);box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer}
+.big[hidden]{display:none}
+.big svg{width:1.2em;height:1.2em}
+.sub{margin:10px 0 8px;font-size:clamp(17px,calc(1.1vw + 12px),26px);line-height:1.5;font-weight:700;text-wrap:pretty}
+.meas{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;margin:0}
+.chs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.ch{position:relative;min-height:44px;border:0;border-radius:8px;background:#2a2148;color:#e9e3ff;font:700 14px/1.2 var(--font);padding:4px 2px 12px;cursor:pointer}
+.ch.on{background:#3a2f63;box-shadow:inset 0 0 0 2px var(--acc)}
+.ch i{position:absolute;left:8px;right:8px;bottom:6px;height:4px;border-radius:2px;background:#3d3363;overflow:hidden}
+.ch b{display:block;height:100%;width:0;background:var(--acc)}
+.ctl{display:flex;align-items:center;gap:8px;margin-top:10px}
+.ctl button{min-width:44px;min-height:44px;border:0;border-radius:999px;background:#2a2148;color:#f4f0ff;display:flex;align-items:center;justify-content:center;gap:6px;font:700 15px var(--font);cursor:pointer}
+.ctl svg{width:22px;height:22px;fill:currentColor}
+#play{padding:0 18px}
+.time{margin-left:auto;color:#c9c0e8;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{max-width:960px;margin:auto;padding:22px max(4vw,16px) 40px}
+h2{font-size:22px;margin:0 0 10px}
+.sum{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:8px}
+.sum li{background:var(--card);border-radius:10px;padding:10px 14px}
+.sum b{margin-right:.4em}
+details{background:var(--card);border-radius:10px;padding:10px 14px;margin:0 0 14px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+details h3{font-size:16px;margin:14px 0 4px}
+details ol{margin:0;padding-left:1.4em}
+.note{color:var(--sub);font-size:14px;margin:0 0 8px}
+a{color:inherit}
+</style>
+<link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-title" content="最小単位">
+<meta property="og:type" content="website">
+<meta property="og:title" content="動画で見る 世界の最小単位">
+<meta property="og:description" content="りんごから原子・陽子・クォークへ。物の最小単位を、字幕つきのアニメで見る説明です。">
+<meta property="og:image" content="https://ai-naiseika.github.io/saisho-tani/ogp_douga.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header>
+  <h1>動画で見る 世界の最小単位</h1>
+  <p class="lead">物をどこまでも小さく分けると、最後に何が残るのか。5つの章のアニメで見ます（音は出ません）。</p>
+</header>
+<section class="player" aria-label="動画">
+  <div class="wrap">
+    <div class="stage" id="stage">
+      <canvas id="cv" role="img" aria-label="説明のアニメーション。字幕は画面の下に出ます"></canvas>
+      <button class="big" id="big" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span id="bigl">見る</span></button>
+    </div>
+    <p class="sub" id="sub" aria-live="polite">再生を押すと始まります。画面をタップしても、止める・続けるができます。</p>
+    <div class="chs" id="chs"></div>
+    <div class="ctl">
+      <button id="prev" type="button" aria-label="前の場面へ"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button id="play" type="button"></button>
+      <button id="next" type="button" aria-label="次の場面へ"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+      <span class="time" id="time">0:00</span>
+    </div>
+  </div>
+  <p class="sub meas" id="meas" aria-hidden="true"></p>
+</section>
+<section class="band">
+  <h2>5行でまとめると</h2>
+  <ul class="sum">
+    <li><b>①</b>物を分けていくと、原子 → 原子核 → 陽子 → クォーク・電子にたどり着く。</li>
+    <li><b>②</b>その正体は小さな玉ではなく、宇宙に広がる見えないトランポリン（場）の波のひと粒（量子）。</li>
+    <li><b>③</b>重さとは、波が飛んでいかずに、その場でふるえていること。速くふるえるほど重い。</li>
+    <li><b>④</b>波は、届く時は1粒ずつ。どこに届くかは、波の強さで決まるくじ引き。</li>
+    <li><b>⑤</b>重力は、エネルギーが空間と時間をゆがめること。その先の小ささは、まだだれも知らない。</li>
+  </ul>
+  <details>
+    <summary>字幕をぜんぶ読む（台本）</summary>
+    <div id="script"></div>
+  </details>
+  <p class="note">トランポリン・ゴムひも・くじ引きは、物理の式の中身をそのまま言いかえたたとえです（トランポリン＝場、ゴムひも＝重さの項、くじ引き＝波の強さで確率が決まるきまり）。⑤のくぼみの絵はよく使われるたとえで、本当は時間のゆがみも重力の大きな部分です。</p>
+  <p class="note">自分でさわって確かめる模型（同じ①〜⑤）：<a href="./" style="white-space:nowrap">世界のいちばん小さな単位</a></p>
+  <p class="note">もう1本の模型：<a href="ringo.html" style="white-space:nowrap">拡大でつながるりんご</a></p>
+  <p class="note"><b>ご利用にあたって</b>：このページのご利用は自己責任でお願いします。物理の説明は、作成時点の公開情報をもとに、たとえや簡単な絵で言いかえたものです。正確さや最新であることを保証するものではありません。このページは外へ何も送らず、記録も残しません。</p>
+  <p class="note"><a href="https://ai-naiseika.github.io/">制作：AI内製化工房 MITA ›</a></p>
+</section>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const W = 960, H = 540;
+const FONT = '"Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,sans-serif';
+const COL = { ink: '#f6f2ff', up: '#ffb38a', dn: '#7fc8ff', acc: '#ffe066', line: 'rgba(200,188,255,.6)', bead: '#d9d2f2', lav: '#cbbdf7' };
+const cl = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
+const sm = (x) => { x = cl(x); return x * x * (3 - 2 * x); };
+const seg = (u, a, b) => sm((u - a) / (b - a));
+const lerp = (a, b, t) => a + (b - a) * t;
+function rng(seed) {
+  let s = seed >>> 0;
+  return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+// ---- 台本（字幕）。長さは「1秒8字＋眺める間」、1場面10秒まで
+const CH = [['scale', '①', '分ける'], ['field', '②', '場'], ['mass', '③', '重さ'], ['slit', '④', '波と粒'], ['beyond', '⑤', '重力とその先']];
+const B = [
+  { c: 0, t: 'りんごを、どこまでも拡大していこう。', min: 5.5 },
+  { c: 0, t: '拡大すると、つぶつぶが並んでいる。これが「原子」。大きさは1億分の1センチ。', x: 'zoom' },
+  { c: 0, t: '原子のまん中には、小さな「原子核」。まわりには「電子」が、うすい雲のように広がる。', x: 'zoom' },
+  { c: 0, t: '原子を東京ドームの大きさにすると、原子核は米粒ひとつくらい。あとは、ほとんどすき間。' },
+  { c: 0, t: '原子核を拡大すると、「陽子」と「中性子」のかたまり。', x: 'zoom' },
+  { c: 0, t: '陽子の中には、「クォーク」が3つ入っている。', x: 'zoom' },
+  { c: 0, t: 'クォークや電子は、どこまで拡大しても点のまま。表面が見つからない。', x: 'zoom' },
+  { c: 0, t: 'じつは、これは小さな玉ではない。正体は「さざ波」だ。', x: 'fade' },
+  { c: 1, t: '宇宙には、目に見えない「トランポリン」が、すきまなく広がっている。これを「場（ば）」という。' },
+  { c: 1, t: 'どこかをつつくと、波が広がっていく。', min: 6 },
+  { c: 1, t: '光は、このトランポリンの波。「電磁場」という場を伝わる。' },
+  { c: 1, t: 'トランポリンは1枚ではない。光の場、電子の場、クォークの場……粒の種類で数えて17種類。', x: 'fade' },
+  { c: 1, t: '電子もクォークも、それぞれの場にできた、波の「ひと粒」。これを「量子」という。', x: 'fade' },
+  { c: 2, t: 'トランポリンを横から見て、ビーズのくさりにしてみよう。' },
+  { c: 2, t: '下のくさりは、ビーズが床にゴムひもでつながれている。' },
+  { c: 2, t: '同じ強さで、まん中をつついてみると……', min: 6 },
+  { c: 2, t: '上の波は、光の速さで飛んでいく。下の波は、その場でふるえて、とどまる。' },
+  { c: 2, t: 'その場にとどまって、ふるえる波。これが「重さ」のある粒の正体。' },
+  { c: 2, t: 'ゴムが強いほど、速くふるえる。速くふるえる粒ほど、重い。', x: 'fade', min: 6 },
+  { c: 2, t: '電子やクォークにゴムひもをかけているのが「ヒッグス場」。2012年に見つかった。' },
+  { c: 2, t: 'ただし体重のほとんどは、陽子や中性子の中に閉じこめられた「ゆれ」のエネルギー。クォーク自体の重さは約1%。', x: 'fade' },
+  { c: 3, t: 'すき間が2つある壁に、波を通してみよう。', min: 6 },
+  { c: 3, t: '2つのすき間から出た波が重なって、強い所と弱い所のしまができる。' },
+  { c: 3, t: 'ところが、スクリーンに届くのは、いつも「ポツッ」と1つの点。', min: 6.5 },
+  { c: 3, t: 'どこに届くかは、くじ引き。波が強い所ほど、当たりやすい。' },
+  { c: 3, t: 'くり返すと……点が集まって、しまもようになる。', min: 8 },
+  { c: 3, t: '光も電子も、届く時は1粒ずつ。でも、どこに届くかは波が決めている。' },
+  { c: 3, t: '量子コンピューターは、0と1を重ねた波のまま計算する。でも答えを見ると、0か1かに決まる。', x: 'fade' },
+  { c: 4, t: '重力は、どこかから出てくる力ではない。重さやエネルギーがあると、まわりの空間と時間がゆがむ。' },
+  { c: 4, t: '物は、そのゆがみに沿って進む。これが重力の正体（一般相対性理論）。③の「ふるえ」のエネルギーも、ゆがみを生む。' },
+  { c: 4, t: 'ゆがみが波になって届く「重力波」は、2015年に見つかった。でも重力の「ひと粒」は、まだ見つかっていない。', x: 'fade' },
+  { c: 4, t: 'いちばん強い顕微鏡（加速器LHC）で見えたのは、ものさしのここまで。', x: 'fade' },
+  { c: 4, t: 'その先の「プランクの長さ」まで、まだ15けたもある。1メートルと、光が1か月かけて進む道のりほどの差だ。' },
+  { c: 4, t: 'そこでは、空間そのものがつぶつぶなのか、すべてが小さな「ひも」でできているのか。まだ、だれも知らない。', x: 'fade' },
+  { c: 4, t: '今わかっている、いちばん小さな単位は「場のさざ波のひと粒」。その先を見つけるのは、未来のきみかもしれない。', x: 'fade', min: 9 },
+];
+const st = [], cs = [], KS = CH.map(() => []);
+let TT = 0;
+B.forEach((b, i) => {
+  b.s = CH[b.c][0];
+  b.d = Math.min(10, Math.max(b.min || 5, b.t.length / 8 + 1.8));
+  if (!KS[b.c].length) cs[b.c] = TT;
+  b.k = KS[b.c].length; KS[b.c].push(TT - cs[b.c]);
+  st[i] = TT; TT += b.d;
+});
+
+// ---- 描く道具
+// 縁どりの字は、毎コマ描くと1つ十数ms かかる（CPU4倍）。字・大きさ・色ごとに1回だけ紙に描いて貼る
+let sc = 1;
+const TXC = new Map();
+function label(s, z, c) {
+  const key = `${s}|${z}|${c}|${sc}`;
+  let t = TXC.get(key);
+  if (!t) {
+    const e = document.createElement('canvas'), x = e.getContext('2d'), f = `700 ${z}px ${FONT}`;
+    x.font = f; const w = x.measureText(s).width, pad = z * .3;
+    e.width = Math.ceil((w + 2 * pad) * sc); e.height = Math.ceil(z * 1.6 * sc);
+    x.scale(sc, sc); x.font = f; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = z * .22; x.strokeStyle = 'rgba(20,15,38,.85)';
+    x.strokeText(s, pad, z * .8); x.fillStyle = c; x.fillText(s, pad, z * .8);
+    t = { e, w: w + 2 * pad, h: z * 1.6, pad };
+    TXC.set(key, t); if (TXC.size > 300) TXC.delete(TXC.keys().next().value);
+  }
+  return t;
+}
+function text(g, s, x, y, o = {}) {
+  const a = o.a == null ? 1 : o.a; if (a <= .004) return;
+  const t = label(s, o.size || 34, o.c || COL.ink), al = o.align || 'center';
+  g.globalAlpha = a; g.drawImage(t.e, al === 'left' ? x - t.pad : al === 'right' ? x - t.w + t.pad : x - t.w / 2, y - t.h / 2, t.w, t.h); g.globalAlpha = 1;
+}
+function tag(g, s) {
+  const w = label(s, 32, COL.acc).w - 19.2 + 40;
+  g.fillStyle = 'rgba(255,224,102,.14)'; g.strokeStyle = COL.acc; g.lineWidth = 2;
+  g.beginPath(); if (g.roundRect) g.roundRect(24, 22, w, 54, 27); else g.rect(24, 22, w, 54); g.fill(); g.stroke();
+  text(g, s, 24 + w / 2, 49, { size: 32, c: COL.acc });
+}
+// やわらかい光・霧・雲は、ぼかしの丸を1回だけ紙に描いて、大きさと濃さを変えて貼る
+const SOFT = {};
+function soft(rgb, a0) {
+  const key = rgb + a0;
+  if (SOFT[key]) return SOFT[key];
+  const e = document.createElement('canvas'); e.width = e.height = 128;
+  const x = e.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, `rgba(${rgb},${a0})`); gr.addColorStop(.5, `rgba(${rgb},${a0 * .4})`); gr.addColorStop(1, `rgba(${rgb},0)`);
+  x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+  return (SOFT[key] = e);
+}
+const blob = (g, e, x, y, r, a = 1) => { g.globalAlpha = a; g.drawImage(e, x - r, y - r, 2 * r, 2 * r); g.globalAlpha = 1; };
+function arrow(g, x1, y1, x2, y2, a = 1) {
+  const q = Math.atan2(y2 - y1, x2 - x1);
+  g.globalAlpha = a; g.strokeStyle = g.fillStyle = COL.acc; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2 - Math.cos(q) * 12, y2 - Math.sin(q) * 12); g.stroke();
+  g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - Math.cos(q - .45) * 20, y2 - Math.sin(q - .45) * 20); g.lineTo(x2 - Math.cos(q + .45) * 20, y2 - Math.sin(q + .45) * 20); g.closePath(); g.fill();
+  g.globalAlpha = 1;
+}
+const SPR = {};
+function sphere(r, c1, c2) {
+  r = Math.round(r); const key = r + c1 + c2;
+  if (SPR[key]) return SPR[key];
+  const c = document.createElement('canvas'); c.width = c.height = 2 * r;
+  const x = c.getContext('2d'), gr = x.createRadialGradient(r * .7, r * .62, r * .08, r, r, r);
+  gr.addColorStop(0, c1); gr.addColorStop(1, c2); x.fillStyle = gr; x.beginPath(); x.arc(r, r, r - .5, 0, 7); x.fill();
+  return (SPR[key] = c);
+}
+function glowBall(g, x, y, r, c) {
+  blob(g, soft('255,224,102', .5), x, y, r * 2.6);
+  g.drawImage(sphere(r, '#fffbe6', c), x - Math.round(r), y - Math.round(r));
+}
+function ringsAt(g, cx, cy, u, maxR, a) {
+  const sp = 34, ph = (u * 50) % (2 * sp);
+  g.lineWidth = 6;
+  for (let n = -2; n < maxR / sp; n++) {
+    const r = n * sp + ph; if (r <= 4 || r > maxR) continue;
+    g.strokeStyle = n & 1 ? COL.dn : COL.up; g.globalAlpha = a * (1 - r / maxR) * .9;
+    g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+function fogBlobs(g, x0, x1, y0, y1, u, a) {
+  const R = rng(5), e = soft('205,195,240', .32);
+  for (let i = 0; i < 9; i++) {
+    const x = lerp(x0, x1, R()) + Math.sin(u * .4 + i * 1.7) * 24, y = lerp(y0, y1, R()) + Math.cos(u * .33 + i) * 14;
+    blob(g, e, x, y, 50 + R() * 50, a);
+  }
+}
+function pokeArrow(g, x, y, tt) {
+  if (tt < -.7 || tt > .5) return;
+  const off = tt < 0 ? -110 + 100 * seg(tt, -.7, 0) : -10 - 100 * seg(tt, 0, .5), a = seg(tt, -.7, -.4) * (1 - seg(tt, .2, .5));
+  arrow(g, x, y + off - 80, x, y + off, a);
+  text(g, 'つつく', x + 80, y + off - 50, { size: 32, c: COL.acc, a });
+}
+
+// ---- ① 小さく分ける
+function apple(g, u) {
+  const cx = 480, cy = 300 + Math.sin(u * 1.6) * 4, R = 150;
+  const gr = g.createRadialGradient(cx - 50, cy - 60, 20, cx, cy, R * 1.2);
+  gr.addColorStop(0, '#ff9a8a'); gr.addColorStop(.55, '#e8474f'); gr.addColorStop(1, '#a32638');
+  g.fillStyle = gr; g.beginPath();
+  g.arc(cx - 52, cy, R * .78, 0, 7); g.moveTo(cx + 52 + R * .78, cy); g.arc(cx + 52, cy, R * .78, 0, 7);
+  g.moveTo(cx + R * .8, cy + 30); g.arc(cx, cy + 30, R * .8, 0, 7); g.fill();
+  g.strokeStyle = '#6b3f2a'; g.lineWidth = 9; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(cx, cy - R * .7); g.quadraticCurveTo(cx + 4, cy - R - 10, cx + 18, cy - R - 26); g.stroke();
+  g.fillStyle = '#6fcf7f'; g.beginPath(); g.ellipse(cx + 62, cy - R - 12, 46, 18, -.4, 0, 7); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.3)'; g.beginPath(); g.ellipse(cx - 78, cy - 46, 26, 44, .5, 0, 7); g.fill();
+  const a = seg(u, 1.2, 2);
+  g.globalAlpha = a; g.strokeStyle = COL.acc; g.lineWidth = 4;
+  g.beginPath(); g.arc(480, 262, 22 + Math.sin(u * 4) * 4, 0, 7); g.stroke(); g.globalAlpha = 1;
+  text(g, 'ここを拡大', 790, 190, { size: 36, c: COL.acc, a });
+  arrow(g, 720, 215, 512, 258, a);
+  tag(g, 'りんご　約10 cm');
+}
+// 原子の並びは1枚の紙に焼いて、紙ごとゆっくり漂わせる（126個を毎コマ貼ると CPU4倍で10〜15ms）
+let ATM = null;
+function atoms(g, u) {
+  if (!ATM || ATM.sc !== sc) {
+    const e = document.createElement('canvas'), s = 84, ball = sphere(34, '#f3efff', '#6f5fb8');
+    e.width = Math.ceil(1040 * sc); e.height = Math.ceil(620 * sc);
+    const x = e.getContext('2d'); x.scale(sc, sc);
+    for (let row = -1; row < 8; row++) for (let col = -1; col < 13; col++) x.drawImage(ball, col * s + (row & 1 ? s / 2 : 0) + 20 + 40 - 34, row * s * .866 + 40 + 40 - 34);
+    ATM = { e, sc };
+  }
+  g.drawImage(ATM.e, -40 + Math.sin(u * 1.3) * 4, -40 + Math.cos(u * 1.1) * 4, 1040, 620);
+  tag(g, '原子　約1億分の1 cm');
+}
+function atom(g, u, k) {
+  const cx = 480, cy = 285, dome = k === 3;
+  blob(g, soft('127,200,255', .55), cx, cy, 240);
+  const R = rng(7); g.fillStyle = '#d9f0ff';
+  for (let i = 0; i < 70; i++) {
+    const q = R() * 6.283, r = Math.min(230, 85 * Math.sqrt(-2 * Math.log(1 - R() * .99)));
+    g.globalAlpha = .25 + .55 * (.5 + .5 * Math.sin(u * 3 + i * 1.3));
+    g.beginPath(); g.arc(cx + Math.cos(q) * r, cy + Math.sin(q) * r, 3, 0, 7); g.fill();
+  }
+  g.globalAlpha = 1;
+  glowBall(g, cx, cy, 4, '#ff9a6b');
+  if (dome) {
+    const a = seg(u, .2, 1.2);
+    g.globalAlpha = a; g.setLineDash([10, 8]); g.strokeStyle = COL.ink; g.lineWidth = 3;
+    g.beginPath(); g.ellipse(cx, cy + 70, 250, 160, 0, Math.PI, 2 * Math.PI); g.lineTo(cx + 250, cy + 70); g.lineTo(cx - 250, cy + 70); g.stroke();
+    g.setLineDash([]); g.globalAlpha = 1;
+  }
+  text(g, dome ? '原子＝東京ドーム' : '電子の雲', 770, 115, { size: 36 });
+  arrow(g, 720, 140, dome ? 650 : 620, dome ? 220 : 195);
+  text(g, dome ? '原子核＝米粒' : '原子核', 760, 445, { size: 36, c: COL.acc });
+  arrow(g, 700, 425, 494, 293);
+  tag(g, '原子　約1億分の1 cm');
+}
+function nucleus(g, u) {
+  const P = [[0, 0]];
+  for (let i = 0; i < 6; i++) P.push([Math.cos(i * 1.047) * 80, Math.sin(i * 1.047) * 80]);
+  for (let i = 0; i < 6; i++) P.push([Math.cos(i * 1.047 + .52) * 140, Math.sin(i * 1.047 + .52) * 140]);
+  for (let i = P.length - 1; i >= 0; i--) {
+    const [x, y] = P[i], b = i % 2 === 0 ? sphere(50, '#ffe1d2', '#e0704c') : sphere(50, '#f1eefa', '#8a82ab');
+    g.drawImage(b, 430 + x + Math.sin(u * 6 + i * 2.1) * 3, 235 + y + Math.cos(u * 5 + i) * 3);
+  }
+  text(g, '陽子', 830, 160, { size: 36, c: COL.up });
+  arrow(g, 790, 180, 655, 212);
+  text(g, '中性子', 830, 410, { size: 36 });
+  arrow(g, 780, 395, 655, 360);
+  tag(g, '原子核　約1兆分の1 cm');
+}
+function wavy(g, x1, y1, x2, y2, u) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+  g.beginPath();
+  for (let s = 0; s <= 40; s++) { const f = s / 40, w = Math.sin(f * Math.PI * 8 - u * 9) * 7 * Math.sin(f * Math.PI); g.lineTo(x1 + dx * f + nx * w, y1 + dy * f + ny * w); }
+  g.stroke();
+}
+function proton(g, u, cx, cy, R) {
+  blob(g, soft('255,179,138', .34), cx, cy, R * 1.12);
+  g.strokeStyle = 'rgba(255,210,190,.75)'; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke();
+  const Q = [[0, '#ff6b6b'], [2.1, '#5fe0a0'], [4.2, '#6aa8ff']].map(([p, c], i) => {
+    const q = u * 1.3 + p + Math.sin(u * 2.1 + i) * .4, rr = R * (.42 + .12 * Math.sin(u * 1.7 + i * 2));
+    return [cx + Math.cos(q) * rr, cy + Math.sin(q) * rr * .9, c];
+  });
+  g.strokeStyle = 'rgba(255,224,102,.8)'; g.lineWidth = 3;
+  for (let i = 0; i < 3; i++) wavy(g, Q[i][0], Q[i][1], Q[(i + 1) % 3][0], Q[(i + 1) % 3][1], u);
+  for (const [x, y, c] of Q) g.drawImage(sphere(R * .13, '#ffffff', c), x - Math.round(R * .13), y - Math.round(R * .13));
+}
+function point(g, u) {
+  g.strokeStyle = COL.line; g.lineWidth = 2;
+  for (let i = 0; i < 8; i++) {
+    const p = (u * .5 + i / 8) % 1;
+    g.globalAlpha = Math.sin(p * Math.PI) * .6; g.beginPath(); g.arc(480, 290, 14 * Math.pow(40, p), 0, 7); g.stroke();
+  }
+  g.globalAlpha = 1;
+  glowBall(g, 480, 290, 7, '#ff9a6b');
+  text(g, 'どこまで拡大しても 点のまま', 480, 120, { size: 40, a: seg(u, .6, 1.6) });
+  tag(g, '1京分の1 cm より小さい');
+}
+const SCALE = {
+  draw(g, k, u) {
+    if (k === 0) apple(g, u);
+    else if (k === 1) atoms(g, u);
+    else if (k <= 3) atom(g, u, k);
+    else if (k === 4) nucleus(g, u);
+    else if (k === 5) { proton(g, u, 480, 295, 190); text(g, 'クォーク ×3', 810, 150, { size: 36 }); tag(g, '陽子　約10兆分の1 cm'); }
+    else if (k === 6) point(g, u);
+    else {
+      const a = 1 - seg(u, 0, 1.5);
+      if (a > 0) { g.globalAlpha = a; glowBall(g, 480, 290, 7, '#ff9a6b'); g.globalAlpha = 1; }
+      ringsAt(g, 480, 290, u, 30 + 400 * seg(u, 0, 2.5), seg(u, 0, .8));
+      text(g, '正体は さざ波', 480, 80, { size: 44, a: seg(u, 1, 2) });
+    }
+  },
+};
+
+// ---- ② 場（トランポリンを斜め上から見る）
+const F = 420, HZ = 150, NX = 40, NZ = 26;
+const HB = new Float32Array(NX * NZ), PX = new Float32Array(NX * NZ), PY = new Float32Array(NX * NZ);
+const proj = (x, z, h, ox = 0) => { const d = 1.2 + z; return [480 + ox + x * F / d, HZ + F * (1 - h) / d]; };
+function mesh(g, hf, o = {}) {
+  const rows = o.rows || NZ;
+  for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
+    const x = -1.7 + 3.4 * i / (NX - 1), z = 2.6 * j / (NZ - 1), h = hf(x, z), n = j * NX + i, d = 1.2 + z;
+    HB[n] = h; PX[n] = 480 + x * F / d; PY[n] = HZ + F * (1 - h) / d;
+  }
+  // 線は太さ1で、奥ほど薄く3段に分けて段ごとに1回で描く（太さ1.6で1行ずつ描くと、CPU4倍で約24ms）
+  g.lineWidth = 1; g.strokeStyle = COL.line;
+  for (let b = 0; b < 3; b++) {
+    const j1 = Math.min(rows, Math.floor(NZ * (b + 1) / 3)); g.globalAlpha = 1 - b * .3; g.beginPath();
+    for (let j = Math.floor(NZ * b / 3); j < j1; j++) for (let i = 0; i < NX; i++) { const n = j * NX + i; if (i) g.lineTo(PX[n], PY[n]); else g.moveTo(PX[n], PY[n]); }
+    g.stroke();
+  }
+  g.globalAlpha = .45; g.beginPath();
+  for (let i = 0; i < NX; i++) for (let j = 0; j < rows; j++) { const n = j * NX + i; if (j) g.lineTo(PX[n], PY[n]); else g.moveTo(PX[n], PY[n]); }
+  g.stroke(); g.globalAlpha = 1;
+  if (o.color === false) return;
+  for (const [sg, c] of [[1, COL.up], [-1, COL.dn]]) {
+    g.fillStyle = c; g.beginPath();
+    for (let n = 0; n < rows * NX; n++) {
+      const v = HB[n] * sg; if (v < .02) continue;
+      const s = 2 + Math.min(4, v * 36); g.rect(PX[n] - s, PY[n] - s, 2 * s, 2 * s);
+    }
+    g.fill();
+  }
+}
+function rings(x, z, t, P) {
+  const r = Math.hypot(x, z - 1.3); let h = 0;
+  for (const t0 of P) {
+    const tt = t - t0; if (tt < 0) continue;
+    const R = tt * .5, q = r - R; if (q > .35 || q < -.6) continue;
+    h -= .3 * Math.exp(-q * q / .025) * Math.cos(q * 20) / Math.sqrt(1 + 4 * R);
+  }
+  return h;
+}
+function stack(g, u) {
+  const sp = seg(u, .2, 2.2), names = { 16: '光の場', 12: '電子の場', 7: 'クォークの場', 2: 'ヒッグス場' };
+  for (let s = 0; s < 17; s++) {
+    const h = (s - 8) * .06 * sp, hue = (s * 23 + 190) % 360;
+    const c = [[-1.1, .6], [1.1, .6], [1.1, 2.4], [-1.1, 2.4]].map(([x, z]) => proj(x, z, h, -110));
+    g.beginPath(); c.forEach(([X, Y], i) => (i ? g.lineTo(X, Y) : g.moveTo(X, Y))); g.closePath();
+    g.fillStyle = `hsla(${hue},70%,70%,.14)`; g.fill(); g.strokeStyle = `hsla(${hue},85%,78%,.85)`; g.lineWidth = 1.6; g.stroke();
+    if (names[s]) text(g, names[s], c[1][0] + 18, c[1][1] - 4, { size: 32, align: 'left', a: seg(u, 1.4, 2.4) });
+  }
+  text(g, '粒の種類で数えた場：17種類', 480, 70, { size: 42, a: seg(u, .6, 1.6) });
+}
+const FIELD = {
+  draw(g, k, u, uc, ks) {
+    if (k <= 2) {
+      const P = [ks[1] + .8, ks[1] + 3.8, ks[2] + 1.2, ks[2] + 4.2];
+      mesh(g, (x, z) => rings(x, z, uc, P), { rows: k === 0 ? Math.max(2, Math.round(NZ * seg(u, 0, 1.6))) : NZ });
+      for (const p of P) pokeArrow(g, 480, 318, uc - p);
+      text(g, k === 2 ? '光＝電磁場の波' : '見えないトランポリン＝場', 480, 80, { size: 44, a: k === 0 ? seg(u, .8, 1.8) : 1 });
+    } else if (k === 3) stack(g, u);
+    else {
+      const x0 = -1 + .2 * u;
+      mesh(g, (x, z) => { const q = (x - x0) ** 2 + 1.5 * (z - 1.3) ** 2; return q > .4 ? 0 : .26 * Math.exp(-q / .045) * Math.cos(16 * (x - x0) - 9 * u); });
+      const [X, Y] = proj(x0, 1.3, .45);
+      text(g, '電子', X, Y - 12, { size: 38, c: COL.acc });
+      text(g, '波のひと粒＝量子', 480, 115, { size: 44, a: seg(u, .8, 1.8) });
+      tag(g, '電子の場');
+    }
+  },
+};
+
+// ---- ③ 重さ（1次元のくさり：ばねでつながったビーズ、下はゴムで床へ）
+// 見えるのは NC 個。両端の外に NS 個ずつ見えないビーズを足し、飛び去った波が端ではね返って
+// 戻るまでに章が終わるようにする（吸い取る帯は、ずれそのものをはね返してくさり全体が色づいた）
+const NC = 112, NS = 64, NT = NC + 2 * NS, DTC = .25, SPS = 8;
+const laneMake = (m) => ({ m, phi: new Float32Array(NT), pi: new Float32Array(NT) });
+function laneStep(L) {
+  const { phi, pi } = L, mm = 2 + L.m * L.m;
+  for (let i = 1; i < NT - 1; i++) pi[i] += DTC * (phi[i - 1] + phi[i + 1] - mm * phi[i]);
+  for (let i = 1; i < NT - 1; i++) phi[i] += DTC * pi[i];
+}
+function lanePoke(L, x0, A, s) { for (let i = 0; i < NT; i++) L.phi[i] += A * Math.exp(-((i - x0) ** 2) / (2 * s * s)); }
+const EPI = [[0, 1.2], [1.2, 2.4]];
+let MS = null;
+function massState(e, ts) {
+  if (!MS || MS.e !== e || ts < MS.n * DTC - 1e-6) MS = { e, n: 0, L: EPI[e].map(laneMake), poked: false };
+  if (ts < 0) return MS;
+  if (!MS.poked) { for (const L of MS.L) lanePoke(L, (NT - 1) / 2, 1.2, 7); MS.poked = true; }
+  const N = Math.floor(ts / DTC);
+  while (MS.n < N) { for (const L of MS.L) laneStep(L); MS.n++; }
+  return MS;
+}
+const bx = (i) => 50 + i * 860 / (NC - 1);
+function laneDraw(g, L, y0, label, rub, glow) {
+  const phi = L.phi, Y = (i) => y0 - phi[NS + i] * 50;
+  if (L.m > 0 && rub > 0) {
+    const fl = y0 + 75;
+    g.globalAlpha = rub; g.strokeStyle = glow ? COL.acc : 'rgba(255,224,102,.5)'; g.lineWidth = glow ? 2.4 : 1.4; g.beginPath();
+    for (let i = 1; i < NC - 1; i += 2) { g.moveTo(bx(i), Y(i)); g.lineTo(bx(i), fl); }
+    g.stroke(); g.strokeStyle = 'rgba(200,188,255,.6)'; g.lineWidth = 5; g.beginPath(); g.moveTo(40, fl); g.lineTo(920, fl); g.stroke();
+    g.globalAlpha = 1;
+  }
+  g.strokeStyle = COL.line; g.lineWidth = 2; g.beginPath();
+  for (let i = 0; i < NC; i++) { if (i) g.lineTo(bx(i), Y(i)); else g.moveTo(bx(i), Y(i)); }
+  g.stroke();
+  for (const [cls, c] of [[0, COL.bead], [1, COL.up], [-1, COL.dn]]) {
+    g.fillStyle = c; g.beginPath();
+    for (let i = 0; i < NC; i++) {
+      const v = phi[NS + i]; if ((v > .04 ? 1 : v < -.04 ? -1 : 0) !== cls) continue;
+      g.moveTo(bx(i) + 4.5, Y(i)); g.arc(bx(i), Y(i), 4.5, 0, 7);
+    }
+    g.fill();
+  }
+  text(g, label, 50, y0 - 95, { size: 32, align: 'left' });
+}
+function protonMass(g, u) {
+  proton(g, u, 270, 300, 160);
+  text(g, '陽子の重さの内わけ', 480, 50, { size: 40 });
+  const x0 = 540, L = 360, f = seg(u, .8, 2.6);
+  text(g, 'クォークそのもの', x0, 165, { size: 32, align: 'left' });
+  g.fillStyle = COL.dn; g.fillRect(x0, 192, Math.max(6, L * .01 * f), 30);
+  text(g, '約1%', x0 + 22, 207, { size: 32, align: 'left', c: COL.dn, a: f });
+  text(g, '閉じこめられた ゆれ', x0, 290, { size: 32, align: 'left' });
+  g.fillStyle = COL.up; g.fillRect(x0, 317, L * .99 * f, 30);
+  text(g, '約99%', x0, 385, { size: 32, align: 'left', c: COL.up, a: f });
+}
+const MASS = {
+  draw(g, k, u, uc, ks) {
+    if (k === 7) return protonMass(g, u);
+    const e = k >= 5 ? 1 : 0, p0 = e ? ks[5] + .5 : ks[2] + .6, S = massState(e, (uc - p0) * SPS), ys = [190, 405];
+    const lab = e ? ['ゴム ふつう', 'ゴム 強い（重い）'] : k === 0 ? ['ビーズのくさり', 'ビーズのくさり'] : k <= 2 ? ['ゴムなし', 'ゴムあり'] : ['ゴムなし → 飛んでいく', 'ゴムあり → その場でふるえる'];
+    const rub = k === 0 ? 0 : k === 1 ? seg(u, .3, 1.5) : 1;
+    for (let l = 0; l < 2; l++) {
+      g.save();
+      if (k === 0) g.translate(-1000 * (1 - seg(u, l * .4, 1.2 + l * .4)), 0);
+      laneDraw(g, S.L[l], ys[l], lab[l], rub, k === 6);
+      g.restore();
+      pokeArrow(g, bx((NC - 1) / 2), ys[l] - 8, uc - p0);
+    }
+    if (k === 4) text(g, '重さ＝その場でふるえる波', 480, 44, { size: 40, a: seg(u, .5, 1.5) });
+    if (k === 5) text(g, '速くふるえる＝重い', 480, 44, { size: 40, a: seg(u, 2, 3) });
+    if (k === 6) text(g, 'ゴムひも＝ヒッグス場', 480, 44, { size: 40, c: COL.acc, a: seg(u, .3, 1.3) });
+  },
+};
+
+// ---- ④ 二重スリット（波は2つの穴から広がり、スクリーンには点で届く）
+const GW = 192, GH = 108, WX = 330, SD = 150, SLW = 24, SX0 = 816, SX1 = 884, KW = 2 * Math.PI / 30, VW = 150, OM = KW * VW;
+const SY = [270 - SD / 2, 270 + SD / 2];
+const fc = document.createElement('canvas'); fc.width = GW; fc.height = GH;
+const fg = fc.getContext('2d'), img = fg.createImageData(GW, GH);
+const CA = [new Float32Array(GW * GH), new Float32Array(GW * GH)], SA = [new Float32Array(GW * GH), new Float32Array(GW * GH)], RA = [new Float32Array(GW * GH), new Float32Array(GW * GH)];
+for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+  const x = i * 5 + 2.5, y = j * 5 + 2.5, n = j * GW + i;
+  if (x <= WX + 6 || x >= SX0) continue;
+  for (let s = 0; s < 2; s++) { const r = Math.hypot(x - WX, y - SY[s]), a = 1 / Math.sqrt(1 + r / 60); RA[s][n] = r; CA[s][n] = Math.cos(KW * r) * a; SA[s][n] = Math.sin(KW * r) * a; }
+}
+const COLV = new Float32Array(GW);
+function field(uc) {
+  const d = img.data, xf = 40 + VW * uc, tw = uc - (WX - 40) / VW, th = OM * uc - KW * WX, c = Math.cos(th), s = Math.sin(th), R = VW * tw;
+  for (let i = 0; i < GW; i++) { const x = i * 5 + 2.5; COLV[i] = x < WX - 6 ? .8 * Math.cos(KW * x - OM * uc) * sm((xf - x) / 40) : 0; }
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+    const x = i * 5 + 2.5, n = j * GW + i; let v = COLV[i];
+    if (x > WX + 6 && x < SX0 && tw > 0) for (let q = 0; q < 2; q++) { const m = sm((R - RA[q][n]) / 40); if (m > 0) v += m * (CA[q][n] * c + SA[q][n] * s); }
+    const p = n * 4;
+    if (v >= 0) { d[p] = 255; d[p + 1] = 179; d[p + 2] = 138; } else { d[p] = 127; d[p + 1] = 200; d[p + 2] = 255; }
+    d[p + 3] = Math.min(1, Math.abs(v) * 1.25) * 255;
+  }
+  fg.putImageData(img, 0, 0);
+}
+const IS = new Float32Array(H);
+{
+  let mx = 0;
+  for (let y = 0; y < H; y++) {
+    let re = 0, im = 0;
+    for (const sy of SY) for (let p = -2; p <= 2; p++) { const r = Math.hypot((SX0 + SX1) / 2 - WX, y + .5 - (sy + p * SLW / 5)); re += Math.cos(KW * r) / Math.sqrt(r); im += Math.sin(KW * r) / Math.sqrt(r); }
+    IS[y] = re * re + im * im; mx = Math.max(mx, IS[y]);
+  }
+  for (let y = 0; y < H; y++) IS[y] /= mx;
+}
+const ND = 2600, DX = new Float32Array(ND), DY = new Float32Array(ND), BIN = 9, NB = H / BIN, HC = new Float32Array(NB), ISB = new Float32Array(NB);
+let HMAX = 0, ISBM = 0;
+{
+  const cdf = new Float32Array(H); let acc = 0;
+  for (let y = 0; y < H; y++) { acc += IS[y]; cdf[y] = acc; }
+  const R = rng(11);
+  for (let i = 0; i < ND; i++) {
+    const v = R() * acc; let lo = 0, hi = H - 1;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (cdf[mid] < v) lo = mid + 1; else hi = mid; }
+    DY[i] = lo + R(); DX[i] = SX0 + 6 + R() * (SX1 - SX0 - 12);
+    HC[Math.min(NB - 1, DY[i] / BIN | 0)]++;
+  }
+  for (let b = 0; b < NB; b++) { HMAX = Math.max(HMAX, HC[b]); let s = 0; for (let y = b * BIN; y < (b + 1) * BIN; y++) s += IS[y]; ISB[b] = s / BIN; ISBM = Math.max(ISBM, ISB[b]); }
+}
+// 届いた点は別の紙にためて、増えた分だけ描き足す（2600個を毎コマ描くと CPU4倍で約11ms）。
+// 点の大きさは番号で決まる（はじめの点ほど大きい）。紙の画素にそろえて縁をぼかさないので、
+// 何回に分けて描き足しても、巻き戻して描き直しても同じ絵になる（判定者 V2）
+const dc = document.createElement('canvas'), dg = dc.getContext('2d');
+let dN = 0, dSc = 0;
+function dotsTo(n) {
+  if (dSc !== sc || n < dN) { dc.width = Math.ceil((SX1 - SX0) * sc); dc.height = Math.ceil(H * sc); dN = 0; dSc = sc; }
+  if (n === dN) return;
+  dg.fillStyle = COL.up;
+  for (let i = dN; i < n; i++) {
+    const s = Math.max(2, Math.round((i < 30 ? 8 : lerp(8, 3.4, cl((i - 30) / 300))) * sc));
+    dg.fillRect(Math.round((DX[i] - SX0) * sc - s / 2), Math.round(DY[i] * sc - s / 2), s, s);
+  }
+  dN = n;
+}
+function dotCount(k, uc, ks) {
+  if (k < 2) return 0;
+  const a = ks[2] + 1;
+  let n = uc < a ? 0 : Math.min(5, 1 + Math.floor((Math.min(uc, ks[3]) - a) / 1.1));
+  if (k >= 3) n += Math.floor((Math.min(uc, ks[4]) - ks[3]) * 3);
+  if (k >= 4) n += Math.floor((ND - n) * sm((uc - ks[4]) / (ks[5] - ks[4] - 1)));
+  return Math.min(ND, n);
+}
+function qubit(g, u) {
+  const m = seg(u, 4, 4.4), cx = 480, cy = 290, R = 130;
+  if (m < 1) {
+    const w = .5 + .5 * Math.sin(u * 3);
+    g.globalAlpha = (1 - m) * (.55 + .4 * w); g.fillStyle = COL.up; g.beginPath(); g.arc(cx, cy, R, Math.PI / 2, Math.PI * 1.5); g.fill();
+    g.globalAlpha = (1 - m) * (.95 - .4 * w); g.fillStyle = COL.dn; g.beginPath(); g.arc(cx, cy, R, -Math.PI / 2, Math.PI / 2); g.fill();
+    g.globalAlpha = 1;
+    text(g, '0', cx - 60, cy, { size: 84, a: 1 - m }); text(g, '1', cx + 60, cy, { size: 84, a: 1 - m });
+  }
+  if (m > 0) {
+    g.globalAlpha = m; g.fillStyle = COL.dn; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill(); g.globalAlpha = 1;
+    text(g, '1', cx, cy, { size: 110, a: m });
+  }
+  if (u > 4 && u < 5) { g.globalAlpha = 5 - u; g.strokeStyle = COL.acc; g.lineWidth = 6; g.beginPath(); g.arc(cx, cy, R + (u - 4) * 220, 0, 7); g.stroke(); g.globalAlpha = 1; }
+  text(g, m < .5 ? '0 と 1 が 重なっている' : '見た！ →「1」に決まった', 480, 70, { size: 42, c: m < .5 ? COL.ink : COL.acc });
+  tag(g, '量子ビット');
+}
+const SLIT = {
+  draw(g, k, u, uc, ks) {
+    if (k === 6) return qubit(g, u);
+    field(uc);
+    g.globalAlpha = k < 2 ? 1 : k === 2 ? lerp(1, .3, seg(u, 0, 1.5)) : .3;
+    g.drawImage(fc, 0, 0, W, H); g.globalAlpha = 1;
+    const a0 = SY[0] - SLW / 2, a1 = SY[0] + SLW / 2, b0 = SY[1] - SLW / 2, b1 = SY[1] + SLW / 2;
+    g.fillStyle = COL.lav; g.fillRect(WX - 6, 0, 12, a0); g.fillRect(WX - 6, a1, 12, b0 - a1); g.fillRect(WX - 6, b1, 12, H - b1);
+    g.fillStyle = 'rgba(230,224,255,.1)'; g.fillRect(SX0, 0, SX1 - SX0, H);
+    g.strokeStyle = 'rgba(230,224,255,.5)'; g.lineWidth = 2; g.strokeRect(SX0, -2, SX1 - SX0, H + 4);
+    if (k === 1) {
+      const a = seg(u, .6, 2); g.fillStyle = COL.acc;
+      for (let y = 0; y < H; y += 3) { g.globalAlpha = a * IS[y] * .8; g.fillRect(SX0, y, SX1 - SX0, 3); }
+      g.globalAlpha = 1;
+    }
+    const n = dotCount(k, uc, ks);
+    if (n) { dotsTo(n); g.drawImage(dc, SX0, 0, SX1 - SX0, H); }
+    if (k === 2 && n) {
+      const age = uc - (ks[2] + 1 + (n - 1) * 1.1);
+      if (age < .8) { g.globalAlpha = 1 - age / .8; g.strokeStyle = COL.acc; g.lineWidth = 4; g.beginPath(); g.arc(DX[n - 1], DY[n - 1], 8 + age * 40, 0, 7); g.stroke(); g.globalAlpha = 1; }
+      text(g, 'ポツッ', SX0 - 80, cl(DY[n - 1], 90, 490), { size: 34, c: COL.acc, a: 1 - seg(age, .6, 1) });
+    }
+    if (k >= 3) {
+      HC.fill(0);
+      for (let i = 0; i < n; i++) HC[Math.min(NB - 1, DY[i] / BIN | 0)]++;
+      g.fillStyle = COL.lav;
+      for (let b = 0; b < NB; b++) if (HC[b]) g.fillRect(SX1 + 6, b * BIN + 1, HC[b] / HMAX * 62, BIN - 2);
+    }
+    if (k >= 5) {
+      g.strokeStyle = COL.acc; g.lineWidth = 3; g.setLineDash([6, 5]); g.beginPath();
+      for (let b = 0; b < NB; b++) { const X = SX1 + 6 + ISB[b] / ISBM * 62, Y = b * BIN + BIN / 2; if (b) g.lineTo(X, Y); else g.moveTo(X, Y); }
+      g.stroke(); g.setLineDash([]);
+    }
+    text(g, 'かべ', WX, 34, { size: 32 });
+    text(g, 'スクリーン', 806, 34, { size: 32, align: 'right' });
+    if (k === 0) text(g, '波 →', 80, 270, { size: 40, c: COL.up, a: 1 - seg(u, 3, 4) });
+  },
+};
+
+// ---- ⑤ 重力とその先
+function gravity(g, k, u) {
+  const dep = k === 0 ? seg(u, .3, 2.2) : 1;
+  const well = (x, z) => -.55 * dep * Math.exp(-(x * x + (z - 1.3) ** 2) / .22);
+  let hf = well;
+  if (k === 2) hf = (x, z) => { const dz = z - 1.3, r = Math.hypot(x, dz); return well(x, z) * .7 + .07 * Math.cos(2 * Math.atan2(dz, x) - 14 * r + 8 * u) * sm(r / .25) / (1 + 1.5 * r); };
+  mesh(g, hf, { color: false });
+  if (k < 2) {
+    const [X, Y] = proj(0, 1.3, well(0, 1.3));
+    const orb = () => {
+      const q = 1.2 * u;
+      for (let j = 14; j >= 0; j--) {
+        const qq = q - j * .07, x = .62 * Math.cos(qq), z = 1.3 + .62 * Math.sin(qq), [px, py] = proj(x, z, well(x, z));
+        if (j) { g.globalAlpha = (1 - j / 14) * .6; g.fillStyle = COL.dn; g.beginPath(); g.arc(px, py - 6, 3, 0, 7); g.fill(); g.globalAlpha = 1; }
+        else glowBall(g, px, py - 12, 12 * 2.5 / (1.2 + z), '#4f9bd9');
+      }
+    };
+    if (k === 1 && Math.sin(1.2 * u) > 0) orb();
+    glowBall(g, X, Y - 26, 30, '#ffb347');
+    if (k === 1 && Math.sin(1.2 * u) <= 0) orb();
+    text(g, k === 0 ? '重さ・エネルギー → 空間と時間がゆがむ' : 'ゆがみに沿って進む＝重力', 480, 70, { size: 40, a: k === 0 ? seg(u, .8, 1.8) : 1 });
+  } else {
+    for (const sgn of [1, -1]) {
+      const q = -4 * u, x = sgn * .13 * Math.cos(q), z = 1.3 + sgn * .13 * Math.sin(q), [px, py] = proj(x, z, hf(x, z));
+      glowBall(g, px, py - 14, 15, '#ffb347');
+    }
+    text(g, '重力波（2015年に発見）', 480, 60, { size: 40 });
+    text(g, '重力のひと粒（重力子）は まだ', 480, 118, { size: 34, c: COL.acc, a: seg(u, 3, 4) });
+  }
+}
+const RX = (e) => 70 + (e - 1) * 820 / 34, RY = 250;
+function ruler(g, k, u) {
+  const fill = k === 3 ? seg(u, .4, 2.6) : 1, xL = RX(20), x35 = RX(35);
+  fogBlobs(g, xL + 20, x35, RY - 40, RY + 40, u, k === 3 ? .45 : 1);
+  g.strokeStyle = 'rgba(230,224,255,.7)'; g.lineWidth = 3; g.beginPath(); g.moveTo(RX(1), RY); g.lineTo(x35, RY);
+  for (let e = 1; e <= 35; e++) { g.moveTo(RX(e), RY - 8); g.lineTo(RX(e), RY + 8); }
+  g.stroke();
+  g.strokeStyle = COL.up; g.lineWidth = 10; g.lineCap = 'round'; g.beginPath(); g.moveTo(RX(1), RY); g.lineTo(lerp(RX(1), xL, fill), RY); g.stroke();
+  for (const [e, s, side] of [[1, 'りんご', -1], [10, '原子', 1], [14, '原子核', -1]]) {
+    g.fillStyle = COL.ink; g.beginPath(); g.arc(RX(e), RY, 7, 0, 7); g.fill();
+    text(g, s, RX(e), RY + side * 46, { size: 32 });
+  }
+  const la = seg(u, k === 3 ? 2.2 : 0, k === 3 ? 3 : .1);
+  g.globalAlpha = la; g.strokeStyle = COL.acc; g.lineWidth = 4; g.beginPath(); g.moveTo(xL, RY - 34); g.lineTo(xL, RY + 34); g.stroke(); g.globalAlpha = 1;
+  text(g, 'ここまで見えた（LHC）', xL, RY + 96, { size: 32, c: COL.acc, a: la });
+  g.fillStyle = COL.ink; g.beginPath(); g.arc(x35, RY, 7, 0, 7); g.fill();
+  text(g, 'プランクの長さ', 930, RY - 46, { size: 32, align: 'right' });
+  if (k === 3) text(g, '大きさの ものさし（1目もり＝10倍）', 480, 70, { size: 36, a: seg(u, .2, 1) });
+  if (k === 4) {
+    const a = seg(u, .3, 1.3);
+    g.globalAlpha = a; g.strokeStyle = COL.acc; g.lineWidth = 3; g.beginPath(); g.moveTo(xL, RY - 82); g.lineTo(xL, RY - 96); g.lineTo(x35, RY - 96); g.lineTo(x35, RY - 82); g.stroke(); g.globalAlpha = 1;
+    text(g, 'まだ 15けた', (xL + x35) / 2, RY - 130, { size: 40, c: COL.acc, a });
+    const b = seg(u, 2.6, 3.6);
+    if (b > 0) {
+      g.globalAlpha = b; g.fillStyle = COL.up; g.fillRect(96, 432, 8, 46);
+      g.setLineDash([10, 10]); g.strokeStyle = COL.line; g.lineWidth = 3; g.beginPath(); g.moveTo(130, 455); g.lineTo(840, 455); g.stroke(); g.setLineDash([]);
+      g.fillStyle = COL.acc; g.beginPath();
+      for (let i = 0; i < 10; i++) { const r = i & 1 ? 10 : 24, q = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(880 + Math.cos(q) * r, 455 + Math.sin(q) * r); }
+      g.closePath(); g.fill(); g.globalAlpha = 1;
+      text(g, '1 m', 100, 405, { size: 32, a: b }); text(g, '光の1か月', 866, 405, { size: 32, a: b });
+      text(g, 'これも 約15けたの差', 490, 415, { size: 32, a: b });
+    }
+  }
+}
+let NET = null;
+function hypo(g, u) {
+  fogBlobs(g, 40, 920, 60, 480, u, .7);
+  g.strokeStyle = COL.acc; g.lineWidth = 4; g.beginPath();
+  for (let i = 0; i <= 90; i++) {
+    const q = i / 90 * 6.2832, r = 80 + 14 * Math.sin(5 * q + 2.2 * u) + 8 * Math.sin(3 * q - 1.4 * u);
+    const X = 290 + Math.cos(q + u * .3) * r, Y = 290 + Math.sin(q + u * .3) * r * .8;
+    if (i) g.lineTo(X, Y); else g.moveTo(X, Y);
+  }
+  g.stroke();
+  if (!NET) {
+    const R = rng(3), p = [];
+    while (p.length < 24) { const x = R() * 2 - 1, y = R() * 2 - 1; if (x * x + y * y < 1) p.push([x * 125, y * 105]); }
+    const e = []; p.forEach((a, i) => p.forEach((b, j) => { if (j > i && Math.hypot(a[0] - b[0], a[1] - b[1]) < 70) e.push([i, j]); }));
+    NET = { p, e };
+  }
+  const P = NET.p.map(([x, y], i) => [680 + x + Math.sin(u * 1.3 + i) * 4, 290 + y + Math.cos(u * 1.1 + i * 2) * 4]);
+  g.strokeStyle = COL.lav; g.lineWidth = 2; g.beginPath();
+  for (const [i, j] of NET.e) { g.moveTo(P[i][0], P[i][1]); g.lineTo(P[j][0], P[j][1]); }
+  g.stroke(); g.fillStyle = COL.ink; g.beginPath();
+  for (const [x, y] of P) { g.moveTo(x + 5, y); g.arc(x, y, 5, 0, 7); }
+  g.fill();
+  text(g, 'ひも？', 290, 160, { size: 38 }); text(g, '（仮説）', 290, 420, { size: 30, c: COL.acc });
+  text(g, '空間のつぶ？', 680, 150, { size: 38 }); text(g, '（仮説）', 680, 430, { size: 30, c: COL.acc });
+  text(g, 'まだ だれも知らない', 480, 60, { size: 40 });
+}
+function recap(g, u) {
+  ringsAt(g, 820, 300, u, 160, .5);
+  const L = ['① 分けると、クォーク・電子', '② その正体は、場のさざ波', '③ 重さ＝その場のふるえ', '④ 届く時は、1粒ずつ', '⑤ 重力＝空間のゆがみ', 'その先は、まだ霧の中'];
+  L.forEach((s, i) => text(g, s, 120, 95 + i * 68, { size: 36, align: 'left', c: i === 5 ? COL.acc : COL.ink, a: seg(u, .3 + i * .7, .9 + i * .7) }));
+}
+const BEYOND = {
+  draw(g, k, u) {
+    if (k <= 2) gravity(g, k, u);
+    else if (k <= 4) ruler(g, k, u);
+    else if (k === 5) hypo(g, u);
+    else recap(g, u);
+  },
+};
+
+function poster(g) {
+  ringsAt(g, 480, 360, 1.3, 330, .55);
+  text(g, '世界のいちばん小さな単位', 480, 110, { size: 54 });
+  text(g, `5つの章・約${Math.round(TT / 60)}分・音なし`, 480, 178, { size: 32, c: COL.acc });
+}
+
+// ---- 再生の仕組み（時刻 T から、どの場面のどの瞬間かを決めて描く）
+const SC = { scale: SCALE, field: FIELD, mass: MASS, slit: SLIT, beyond: BEYOND };
+const cv = $('#cv'), g = cv.getContext('2d'), snap = document.createElement('canvas'), sgx = snap.getContext('2d');
+const stage = $('#stage'), sub = $('#sub'), meas = $('#meas'), big = $('#big'), bigl = $('#bigl'), playBtn = $('#play'), time = $('#time');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, TRD = 1.1;
+const ICON = { play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>' };
+$('#chs').innerHTML = CH.map((c, i) => `<button class="ch" type="button" data-c="${i}">${c[1]} ${c[2]}<i><b></b></i></button>`).join('');
+const chBtns = [...document.querySelectorAll('.ch')], fills = chBtns.map((b) => b.querySelector('b'));
+$('#script').innerHTML = CH.map((c, j) => `<h3>${c[1]} ${c[2]}</h3><ol>${B.filter((b) => b.c === j).map((b) => `<li>${b.t}</li>`).join('')}</ol>`).join('');
+let T = 0, playing = false, started = false, ended = false, cur = -1, flow = false, tr = null, last = 0, raf = 0, tmo = 0, nextAt = 0, lastSec = -1;
+const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+function beatAt(t) { for (let i = B.length - 1; i > 0; i--) if (t >= st[i]) return i; return 0; }
+function enter(i) {
+  tr = null;
+  if (flow && cur >= 0 && !reduce) {
+    const type = B[i].x || (B[i].s !== B[cur].s ? 'fade' : '');
+    if (type) { sgx.setTransform(1, 0, 0, 1, 0, 0); sgx.clearRect(0, 0, snap.width, snap.height); sgx.drawImage(cv, 0, 0); tr = { type }; }
+  }
+  cur = i;
+  sub.textContent = B[i].t;
+  if (!reduce && sub.animate) sub.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400 });
+  chBtns.forEach((e, j) => e.classList.toggle('on', j === B[i].c));
+}
+function bars() {
+  for (let c = 0; c < CH.length; c++) {
+    const e = c + 1 < CH.length ? cs[c + 1] : TT, w = (started ? cl((T - cs[c]) / (e - cs[c])) * 100 : 0).toFixed(1) + '%';
+    if (fills[c].style.width !== w) fills[c].style.width = w;
+  }
+  const s = Math.floor(T);
+  if (s !== lastSec) { lastSec = s; time.textContent = `${fmt(T)} / ${fmt(TT)}`; }
+}
+function render() {
+  if (!cv.width) return;
+  const i = started ? beatAt(T) : -1;
+  if (started && i !== cur) enter(i);
+  // 背景のグラデーションは CSS（.stage）に任せ、絵は透明の上に描く（毎コマ全面を塗ると約9ms）
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, cv.width, cv.height);
+  g.setTransform(sc, 0, 0, sc, 0, 0);
+  if (!started) { poster(g); bars(); return; }
+  const b = B[i], u = T - st[i], p = tr ? cl(u / TRD) : 1;
+  g.save();
+  if (tr && tr.type === 'zoom' && p < 1) { const z = lerp(.3, 1, sm(p)); g.translate(480, 270); g.scale(z, z); g.translate(-480, -270); }
+  SC[b.s].draw(g, b.k, u, T - cs[b.c], KS[b.c]);
+  g.restore();
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.setLineDash([]);
+  if (tr && p < 1) {
+    g.globalAlpha = 1 - sm(p);
+    if (tr.type === 'zoom') { const s = 1 + 3 * sm(p), w = cv.width * s, h = cv.height * s; g.drawImage(snap, (cv.width - w) / 2, (cv.height - h) / 2, w, h); }
+    else g.drawImage(snap, 0, 0);
+    g.globalAlpha = 1;
+  } else tr = null;
+  bars();
+}
+function ui() {
+  big.hidden = playing;
+  bigl.textContent = ended ? 'もう一度' : started ? 'つづきから' : '見る';
+  playBtn.innerHTML = playing ? `${ICON.pause}<span>とめる</span>` : `${ICON.play}<span>再生</span>`;
+}
+function schedule() {
+  if (raf || tmo) return;
+  tmo = setTimeout(() => { tmo = 0; raf = requestAnimationFrame(frame); }, Math.max(0, nextAt - performance.now() - 2));
+}
+// 次のコマは、渡される時刻でなく今の時計から決める。待った後に頼むと、少し前の拍の時刻のまま
+// すぐ呼ばれることがあり、渡される時刻から数えると1秒55コマになった（判定者 U4）
+function frame() {
+  const now = performance.now();
+  raf = 0; nextAt = now + 1000 / 30;
+  const dt = Math.min(.1, Math.max(0, (now - last) / 1000)); last = now;
+  if (playing) { T += dt; flow = true; if (T >= TT) { T = TT - .01; playing = false; ended = true; ui(); } }
+  render(); flow = false;
+  if (playing) schedule();
+}
+function play() {
+  if (ended || T >= TT - .02) { T = 0; cur = -1; }
+  started = true; ended = false; playing = true; last = performance.now(); ui(); render(); schedule();
+}
+function pause() { playing = false; clearTimeout(tmo); cancelAnimationFrame(raf); tmo = raf = 0; ui(); }
+function toggle() { if (playing) pause(); else play(); }
+function seek(t, go) {
+  T = cl(t, 0, TT - .02); started = true; ended = false; flow = false; tr = null; cur = -1;
+  render();
+  if (go) play(); else ui();
+}
+big.addEventListener('click', (e) => { e.stopPropagation(); play(); });
+stage.addEventListener('click', toggle);
+playBtn.addEventListener('click', toggle);
+$('#prev').addEventListener('click', () => { const i = beatAt(T); seek(!started || T - st[i] > 1.5 || i === 0 ? st[i] : st[i - 1], playing); });
+$('#next').addEventListener('click', () => { const i = started ? beatAt(T) : -1; if (i < B.length - 1) seek(st[i + 1], playing); });
+chBtns.forEach((b, c) => b.addEventListener('click', () => seek(cs[c], true)));
+addEventListener('keydown', (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const onCtl = e.target.closest && e.target.closest('button, a, summary, input');
+  if ((e.key === ' ' || e.key === 'k') && !onCtl) { e.preventDefault(); toggle(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); $('#prev').click(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); $('#next').click(); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && playing) pause(); });
+function fromHash() { const c = CH.findIndex((x) => x[0] === location.hash.slice(1)); if (c >= 0) seek(cs[c], false); }
+addEventListener('hashchange', fromHash);
+// 字幕の欄は、いちばん長い字幕の高さに合わせて固定する（場面ごとに下のボタンが上下しないように）
+function fitSub() {
+  const w = sub.clientWidth; if (!w) return;
+  meas.style.width = w + 'px';
+  let m = 0; for (const b of B) { meas.textContent = b.t; m = Math.max(m, meas.offsetHeight); }
+  sub.style.minHeight = m + 'px';
+}
+const stageRO = new ResizeObserver((es) => {
+  const w = Math.round(Math.min(960, es[0].contentRect.width * Math.min(2, devicePixelRatio || 1)));
+  if (w && w !== cv.width) { cv.width = snap.width = w; cv.height = snap.height = Math.round(w * 9 / 16); }
+  sc = cv.width / W; tr = null; fitSub(); render();
+});
+stageRO.observe(stage);
+ui(); fromHash();
+window.VIDEO = {
+  B, st, cs, TT, seek, play, pause,
+  state: () => ({ T, playing, started, ended, cur }),
+  lane: { make: laneMake, step: laneStep, poke: lanePoke, NC, NS, NT, DTC, SPS },
+  slit: { IS: [...IS], DY: [...DY], ND, HC: [...HC] },
+};
+}
+</script>
+</body>
+</html>
