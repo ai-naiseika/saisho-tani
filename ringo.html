@@ -76,6 +76,16 @@ h2{font-size:clamp(21px,2.4vw,26px);line-height:1.25;margin:0 0 6px}
 .eff.c{background:#fde2e7;color:#8c0f24}.eff.m{background:#e7e4ff;color:#2d2577}.eff.b{background:#efe7d4;color:#5a4818}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .eff.c{background:#4a1822;color:#ffd5dc}:root:not([data-theme=light]) .eff.m{background:#29244f;color:#dcd8ff}:root:not([data-theme=light]) .eff.b{background:#3d3420;color:#f3e6c4}}
 :root[data-theme=dark] .eff.c{background:#4a1822;color:#ffd5dc}:root[data-theme=dark] .eff.m{background:#29244f;color:#dcd8ff}:root[data-theme=dark] .eff.b{background:#3d3420;color:#f3e6c4}
+.why{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 12px;display:grid;gap:10px 24px;align-items:center}
+@media (min-width:760px){.why{padding:16px 20px;grid-template-columns:minmax(280px,400px) minmax(0,1fr)}}
+.why h3{grid-column:1/-1;margin:0;font-size:19px;line-height:1.35;word-break:keep-all}
+.why .nw{white-space:nowrap}
+.why svg{display:block;width:100%;height:auto}
+.why p{margin:0 0 8px;font-size:16px;line-height:1.6}
+.why .bc{fill:#fde2e7;stroke:#8c0f24}.why .bm{fill:#e7e4ff;stroke:#2d2577}.why .tc{fill:#8c0f24}.why .tm{fill:#2d2577}
+.why .ink{fill:var(--ink)}.why .sub{fill:var(--sub)}.why .ln{stroke:var(--sub)}.why .gr{stroke:var(--ink)}.why .cut{fill:var(--card)}.why .dot{fill:#f5b800;stroke:#7a5a00}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .why .bc{fill:#4a1822;stroke:#ffd5dc}:root:not([data-theme=light]) .why .bm{fill:#29244f;stroke:#dcd8ff}:root:not([data-theme=light]) .why .tc{fill:#ffd5dc}:root:not([data-theme=light]) .why .tm{fill:#dcd8ff}}
+:root[data-theme=dark] .why .bc{fill:#4a1822;stroke:#ffd5dc}:root[data-theme=dark] .why .bm{fill:#29244f;stroke:#dcd8ff}:root[data-theme=dark] .why .tc{fill:#ffd5dc}:root[data-theme=dark] .why .tm{fill:#dcd8ff}
 .calc{border-top:1px solid var(--line)}
 .mult{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(150px,.75fr);align-items:center;gap:8px 10px;margin-bottom:14px}
 @media (max-width:900px){.mult{grid-template-columns:minmax(0,1fr)}.op{justify-self:center;line-height:1}}
@@ -197,6 +207,37 @@ a{color:inherit}
       <p class="eff m">重さに効く</p>
     </article>
   </div>
+  <div class="why" id="why">
+    <h3>なぜ、<wbr>原子核とクォークは<wbr>色に効かないの？</h3>
+    <svg viewBox="0 0 330 252" role="img" aria-label="光の粒1つが上がれる高さ（点線）に、電子の段はちょうど届くので光を吸う。原子核の段はその百万倍以上、陽子の中の段は約1億倍の高さで、光の粒は上がれずに素通りする。">
+      <circle class="dot" cx="13" cy="14" r="6" stroke-width="1.2"/>
+      <text class="ink" x="24" y="19" font-size="14">光の粒1つが上がれるのは、点線の高さまで</text>
+      <rect class="bc" x="22" y="160" width="80" height="40" rx="4" stroke-width="1.5"/>
+      <rect class="bm" x="130" y="36" width="80" height="164" rx="4" stroke-width="1.5"/>
+      <rect class="bm" x="238" y="36" width="80" height="164" rx="4" stroke-width="1.5"/>
+      <rect class="cut" x="124" y="100" width="92" height="9" transform="rotate(-8 170 104)"/>
+      <rect class="cut" x="232" y="100" width="92" height="9" transform="rotate(-8 278 104)"/>
+      <text class="tm" x="170" y="74" font-size="14" font-weight="700" text-anchor="middle">百万倍以上</text>
+      <text class="tm" x="278" y="74" font-size="14" font-weight="700" text-anchor="middle">約1億倍</text>
+      <line class="ln" x1="6" y1="160" x2="324" y2="160" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <line class="gr" x1="6" y1="200" x2="324" y2="200" stroke-width="2"/>
+      <circle class="dot" cx="62" cy="152" r="7" stroke-width="1.2"/>
+      <circle class="dot" cx="121" cy="152" r="7" stroke-width="1.2"/>
+      <circle class="dot" cx="229" cy="152" r="7" stroke-width="1.2"/>
+      <text class="ink" x="62" y="221" font-size="15" font-weight="700" text-anchor="middle">電子の段</text>
+      <text class="ink" x="170" y="221" font-size="15" font-weight="700" text-anchor="middle">原子核の段</text>
+      <text class="ink" x="278" y="221" font-size="15" font-weight="700" text-anchor="middle">陽子の中</text>
+      <text class="tc" x="62" y="243" font-size="14" text-anchor="middle">吸う＝色に効く</text>
+      <text class="sub" x="170" y="243" font-size="14" text-anchor="middle">上がれず素通り</text>
+      <text class="sub" x="278" y="243" font-size="14" text-anchor="middle">上がれず素通り</text>
+    </svg>
+    <div>
+      <p>光は、原子核の所まで届いています。目に見える光の波は原子より数千倍も大きく、原子核ごと包みこむからです。それでも色に効かないのは、光の粒1つで上がれる「段」の高さが合わないからです。</p>
+      <p>物が光を吸うのは、光の粒1つのエネルギーで、中の何かがちょうど1段上がれる時だけ。色素の電子の段は、目に見える光の粒（<span class="nw">約1.7〜3.3&nbsp;eV</span>）と同じくらいの高さなので、色ごとに吸う・吸わないが分かれます。吸われずに残った光が、目に届く色です。</p>
+      <p>原子核を1段上げるには、その百万倍以上（炭素で<span class="nw">約444万&nbsp;eV</span>）。陽子（<span class="nw">クォーク3つ</span>）を1段上げるには、約1億倍（<span class="nw">約3億&nbsp;eV</span>）。光の粒は上がれず、吸われずに素通りします。</p>
+      <p class="note">ただし、原子核の＋の電気の数（炭素なら<span class="nw">＋6</span>）が、電子の数と並び方を決めます。原子核は「どの原子か」を決めて色の土台を作りますが、中の作りやクォークのゆれは、色には出ません。</p>
+    </div>
+  </div>
 </section>
 
 <section class="band calc lazy">
@@ -218,6 +259,7 @@ a{color:inherit}
   <h2>正直に書いておくこと</h2>
   <ul class="hon">
     <li>色を決めるのは、分子と原子の電子の段まで。原子核とクォークは重さを決めますが、色にはほとんど効きません。</li>
+    <li>「なぜ」の段の高さは、目に見える光の粒（380〜730 nm＝約1.7〜3.3 eV）と、炭素12の原子核のいちばん下の上の段（約444万 eV・米国の核データセンター NNDC の評価値）、陽子のいちばん下の上の段 Δ(1232)（陽子より約2億9千万 eV 上・素粒子の表 PDG）で比べています。</li>
     <li>りんごを原子から1個ずつ積むことはできません（りんご1個の原子は約10の25乗個）。ここでは、各段が上へ渡す性質（吸う光の色・返す割合）だけを計算でつないでいます。</li>
     <li>色素が吸う帯の山の位置は文献の値（アントシアニン 約520〜525 nm・クロロフィル 約435と675 nm・カロテノイド 約450と478 nm）。アントシアニンの値は溶かした液で測った値で、皮の細胞の中ではもう少し長い方へずれるという報告もあります。帯の形と濃さは近似です。</li>
     <li>目の感じ方は CIE 1931 の等色関数の近似式（Wyman・Sloan・Shirley 2013）、太陽・夕日・電球の光は黒体の式と空気による散らばり（レイリー散乱）、白いLEDと色の光は帯の形の近似で計算しています。</li>
@@ -835,7 +877,7 @@ const CAP = [
     green: 'クロロフィルは、青（約435 nm）と赤（約675 nm）の光を吸います。輪になった骨組みの電子が、その2つの色の光の粒を受け取れるからです。吸われにくい緑が残ります。',
     yellow: 'カロテノイド（図はその1つ、β-カロテン）は、青（約450・478 nm）の光を吸います。長いくさりの上を動ける電子が、青い光の粒を受け取るからです。青が引かれて、黄が残ります。' })[st.variety],
   () => '色素の骨組みは炭素の原子。原子の大きさは、まわりに広がる電子の雲で決まります。どの色の光を吸うかは、電子がいられる段の間かくで決まります。',
-  () => '原子のまん中の原子核。大きさは原子の数万分の1なのに、重さの99.97%がここにあります。＋6の電気が電子6個を引きとめますが、原子核の中の作りは、色にはほとんど効きません。',
+  () => '原子のまん中の原子核。大きさは原子の数万分の1なのに、重さの99.97%がここにあります。＋6の電気が電子6個を引きとめますが、原子核の中の作りは、色にはほとんど効きません。光の粒1つの力では、原子核の段を上がれないからです。',
   () => '陽子はクォーク3つでできています。クォークそのものの重さは陽子の約1%。残りの約99%は、閉じこめられたクォークとグルーオンのゆれのエネルギー。これが重さ、つまり重力の出どころです。',
 ];
 function setLevel(n) {
