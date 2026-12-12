@@ -90,18 +90,23 @@ h2{font-size:clamp(21px,2.4vw,26px);line-height:1.25;margin:0 0 6px}
 .why .end .note{display:block;margin:4px 0 0}
 .calc{border-top:1px solid var(--line)}
 .mult{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(150px,.75fr);align-items:center;gap:8px 10px;margin-bottom:14px}
-@media (max-width:900px){.mult{grid-template-columns:minmax(0,1fr)}.op{justify-self:center;line-height:1}}
+@media (max-width:900px){.mult{grid-template-columns:minmax(0,1fr)}.op{justify-self:center;line-height:1}.op.to{transform:rotate(90deg)}}
 figure{margin:0}
 figcaption{font-weight:700;font-size:16px}
+figcaption .lg{margin-left:12px;font-weight:400;font-size:13px;color:var(--sub);white-space:nowrap}
+figcaption .lg i{display:inline-block;width:22px;border-top:2px dashed currentColor;vertical-align:middle;margin-right:4px}
 .fig{position:relative;height:150px;color:var(--ink)}
 .fig>svg{position:absolute;left:0;top:0}
 .fig text{font-size:13px;fill:var(--sub)}
 .fig .gr{stroke:var(--line)}
 .op{font-size:28px;font-weight:700;color:var(--sub)}
-.res{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}
-.res .sw{width:100%;height:64px}
-.res p{grid-column:1/-1;margin:0;font-size:15px;line-height:1.5}
-.res small{display:block;text-align:center;font-size:13px;color:var(--sub)}
+.res{display:flex;flex-direction:column;gap:8px}
+.res .main .sw{width:100%;height:72px}
+.res .main small{display:block;text-align:center;font-size:15px;font-weight:700;color:var(--ink);margin-top:2px}
+.res .ref{display:flex;align-items:center;gap:8px}
+.res .ref .sw{width:32px;height:32px}
+.res .ref small{font-size:13px;color:var(--sub)}
+.res p{margin:0;font-size:15px;line-height:1.5}
 details{background:var(--card);border-radius:10px;padding:8px 14px;margin:0 0 12px}
 summary{cursor:pointer;font-weight:700;min-height:32px;padding-top:4px}
 .scroll{overflow-x:auto}
@@ -219,8 +224,8 @@ a{color:inherit}
       </li>
       <li>
         <h4><span class="no">2</span>電子を上げられる時だけ、<wbr>光は吸われる</h4>
-        <canvas width="720" height="540" role="img" aria-label="電子が下の段にいる。緑の光の粒が当たると、上げられる高さが上の段にとどき、電子は上の段へ上がって、緑の光は消える（吸われる）。赤の光の粒は上げられる高さが足りず、電子はそのままで、赤の光は目に届く。"></canvas>
-        <p>緑の光の粒は、電子を上の段まで上げられるので、吸われます。赤は上げられず、目に届きます。だから、りんごは赤い。</p>
+        <canvas width="720" height="540" role="img" aria-label="縦の向きはエネルギーの高さで、場所の高さではない。電子が下の段にいる。緑の光の粒の高さの棒は、上の段とぴったり同じで、電子は上の段へ上がり、緑の光は消える（吸われる）。赤の光の粒の棒は高さが足りない。電子はそのままで、赤の光は目に届く。左下の小窓では、色素の中の電子の波が、上がると山と谷が1つ増える（絵では2つから3つ）。"></canvas>
+        <p>緑の粒の高さ（棒）は上の段とぴったりなので、電子が上がり、光は吸われます。赤は高さが足りず、目に届きます。だから、りんごは赤い。段は場所でなくエネルギーの高さで、電子は色素の中にいたまま、波の山と谷が1つ増えます（左下）。</p>
       </li>
       <li>
         <h4><span class="no">3</span>原子核の段は、<wbr>エベレストより高い</h4>
@@ -240,9 +245,9 @@ a{color:inherit}
     <span class="op" aria-hidden="true">×</span>
     <figure><figcaption>② 皮が返す割合</figcaption><div class="fig" id="f2"></div></figure>
     <span class="op" aria-hidden="true">＝</span>
-    <figure><figcaption>③ 目に届く光</figcaption><div class="fig" id="f3"></div></figure>
-    <span class="op" aria-hidden="true">→</span>
-    <div class="res"><div><span class="sw" id="swA2"></span><small>頬の色</small></div><div><span class="sw" id="swW2"></span><small>白い紙</small></div><p id="resnote"></p></div>
+    <figure><figcaption>③ 目に届く光<span class="lg"><i></i>白い紙なら</span></figcaption><div class="fig" id="f3"></div></figure>
+    <span class="op to" aria-hidden="true">→</span>
+    <div class="res"><div class="main"><span class="sw" id="swA2"></span><small>目に見える頬の色</small></div><div class="ref"><span class="sw" id="swW2"></span><small>くらべる：同じ光の白い紙</small></div><p id="resnote"></p></div>
   </div>
   <details><summary>数字で見る（20 nm ごと）</summary><div class="scroll"><table id="tbl"></table></div><p class="note">① と ③ は、① の山を100とした値。② は、白い板を100%とした値。</p></details>
 </section>
@@ -252,6 +257,7 @@ a{color:inherit}
   <ul class="hon">
     <li>色を決めるのは、分子と原子の電子の段まで。原子核とクォークは重さを決めますが、色にはほとんど効きません。</li>
     <li>「なぜ」の段の高さは、目に見える光の粒（380〜730 nm＝約1.7〜3.3 eV）と、炭素12の原子核のいちばん下の上の段（約444万 eV・米国の核データセンター NNDC の評価値）、陽子のいちばん下の上の段 Δ(1232)（陽子より約2億9千万 eV 上・素粒子の表 PDG）で比べています。「なぜ」の③の 1 cm・13 km・890 km は、目に見える光でいちばん強い紫の粒（約3.3 eV）で上がれる高さを 1 cm として、同じ割合で置きかえた高さです。赤い粒を 1 cm にすると、段はもっと高くなります。</li>
+    <li>「なぜ」の②の左下の波は、色素の中の電子を、両端の閉じた箱の中の波（箱の中の粒子のたとえ）で描いた絵です。山と谷の数（2つ→3つ）は絵のための数で、本物の色素の数ではありません。「ぴったり」は、粒の高さが段の差とほぼ同じ時に吸われることを言っています。本物の色素は段に幅があるので、近い色もまとめて吸います。</li>
     <li>りんごを原子から1個ずつ積むことはできません（りんご1個の原子は約10の25乗個）。ここでは、各段が上へ渡す性質（吸う光の色・返す割合）だけを計算でつないでいます。</li>
     <li>色素が吸う帯の山の位置は文献の値（アントシアニン 約520〜525 nm・クロロフィル 約435と675 nm・カロテノイド 約450と478 nm）。アントシアニンの値は溶かした液で測った値で、皮の細胞の中ではもう少し長い方へずれるという報告もあります。帯の形と濃さは近似です。</li>
     <li>目の感じ方は CIE 1931 の等色関数の近似式（Wyman・Sloan・Shirley 2013）、太陽・夕日・電球の光は黒体の式と空気による散らばり（レイリー散乱）、白いLEDと色の光は帯の形の近似で計算しています。</li>
@@ -885,8 +891,9 @@ function chart(el, ys, o) {
   const pts = WL.map((l, i) => `${X(l).toFixed(1)},${Y(ys[i]).toFixed(1)}`).join(' ');
   const grid = o.pct ? [0, 0.5, 1].map((v) => `<line class="gr" x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${ml - 6}" y="${Y(v) + 4}" text-anchor="end">${v * 100}${v === 1 ? '%' : ''}</text>`).join('')
     : `<line class="gr" x1="${ml}" x2="${W - mr}" y1="${y0}" y2="${y0}"/>`;
+  const ref = o.ref ? `<polyline class="ref" points="${WL.map((l, i) => `${X(l).toFixed(1)},${Y(o.ref[i]).toFixed(1)}`).join(' ')}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4" opacity=".75"/>` : '';
   el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${o.label}"><defs><linearGradient id="${o.id}" gradientUnits="userSpaceOnUse" x1="${X(380)}" x2="${X(730)}" y1="0" y2="0">${STOPS}</linearGradient></defs>${grid}`
-    + `<polygon points="${X(380)},${y0} ${pts} ${X(730)},${y0}" fill="${o.fill}" fill-opacity=".5"/><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>`
+    + `<polygon points="${X(380)},${y0} ${pts} ${X(730)},${y0}" fill="${o.fill}" fill-opacity=".5"/><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>${ref}`
     + `<rect x="${X(380)}" y="${y0 + 5}" width="${X(730) - X(380)}" height="9" rx="2" fill="url(#${o.id})"/>`
     + [400, 500, 600, 700].map((l) => `<text x="${X(l)}" y="${H - 6}" text-anchor="middle">${l}${l === 700 ? ' nm' : ''}</text>`).join('') + '</svg>';
 }
@@ -895,12 +902,12 @@ function drawCalc() {
   const a = col(st.light, R, st.adapt), w = col(st.light, ONE, st.adapt);
   chart($('#f1'), s1, { id: 'g1', fill: 'url(#g1)', label: `${LNAME[st.light]}の光の強さを波長ごとに表したグラフ` });
   chart($('#f2'), R, { id: 'g2', fill: css(col('sun', R, false).rgb), pct: true, label: `${VAR[st.variety].name}の頬の皮が、波長ごとに光を返す割合のグラフ` });
-  chart($('#f3'), s3, { id: 'g3', fill: css(a.rgb), label: '光と、皮が返す割合を掛けた、目に届く光のグラフ' });
+  chart($('#f3'), s3, { id: 'g3', fill: css(a.rgb), ref: s1, label: '光と、皮が返す割合を掛けた、目に届く光のグラフ。点線は、同じ光で白い紙が返す光' });
   for (const id of ['#swA', '#swA2']) $(id).style.background = css(a.rgb);
   for (const id of ['#swW', '#swW2']) $(id).style.background = css(w.rgb);
   const pct = Math.round(a.Y * 100);
   $('#readout').textContent = `左＝頬の色、右＝白い紙。頬の明るさは、白い紙の${pct}%。`;
-  $('#resnote').textContent = `③ を目の3種類の感じ方で足し合わせると、この色になります。頬の明るさは白い紙の${pct}%。`;
+  $('#resnote').textContent = `③ を目の3種類の感じ方で足し合わせた、頬の色です。明るさは、同じ光の白い紙の${pct}%${st.variety === 'red' ? '（目は黄緑をいちばん明るく感じ、赤いりんごは黄緑をほとんど返さないため）' : ''}。`;
   $('#calcnote').textContent = `今は「${LNAME[st.light]}」×「${VAR[st.variety].name}」、目のなれは${st.adapt ? '入' : '切'}。光かりんごを変えると、3つのグラフと色が計算し直されます。`;
   let rows = ''; for (let l = 400; l <= 700; l += 20) { const i = (l - 380) / 5; rows += `<tr><td>${l} nm</td><td>${Math.round(s1[i] * 100)}</td><td>${Math.round(R[i] * 100)}%</td><td>${Math.round(s3[i] * 100)}</td></tr>`; }
   $('#tbl').innerHTML = `<thead><tr><th scope="col">波長</th><th scope="col">① 光</th><th scope="col">② 返す割合</th><th scope="col">③ 届く光</th></tr></thead><tbody>${rows}</tbody>`;
@@ -955,11 +962,12 @@ const WC = { bg: '#1b1623', ink: '#f4eff8', sub: '#c9bfd6', dim: '#6c6080', grn:
 const H_NUC = 4.44e6 / 3.3, H_PRO = 2.937e8 / 3.3;
 const WLOOP = [2.4, 9, 17.2];
 const WKEYS = [[0.6], [2.8, 7.6], [1.5, 9.8, 15]];
-const WS = { on: [false, false, false], t: [0, 0, 0], key: [0, 0, 0], frames: 0, freeze: false };
-let wx = null, wMin = 99, wRaf = 0, wTimer = 0, wLast = 0;
+const WS = { on: [false, false, false], t: [0, 0, 0], key: [0, 0, 0], frames: 0, freeze: false, wave: 2 };
+let wx = null, wMin = 99, wRaf = 0, wTimer = 0, wLast = 0, wTx = [];
 
 function wt(s, X, Y, size, color, align = 'left', a = 1, ol = true) {
   if (a <= 0.02) return;
+  wTx.push(s);
   wx.globalAlpha = a; wx.font = `700 ${size}px ${FONT}`; wx.textAlign = align; wx.textBaseline = 'middle';
   if (ol) { wx.lineJoin = 'round'; wx.lineWidth = 4; wx.strokeStyle = WC.bg; wx.strokeText(s, X, Y); }
   wx.fillStyle = color; wx.fillText(s, X, Y); wx.globalAlpha = 1;
@@ -1016,12 +1024,14 @@ function wy1(t) {
   wArrow(22, 262, 242, WC.grn, 2.5, 6); wt('＝ 光のゆさぶり', 32, 252, 15, WC.ink);
 }
 
-// ② 光の粒が電子を上の段まで上げられる時だけ、吸われる（緑）。上げられない時は、素通りして目に届く（赤）
+// ② 縦はエネルギーの高さ（場所の高さではない）。光の粒の高さ（棒）が段の差とぴったりの時だけ、電子が上がり、光は吸われる（緑）。
+//    足りない時は、素通りして目に届く（赤）。上がった電子は色素の中にいたまま、波の山と谷が1つ増える（左下）
 function wy2(t) {
   const LO = 206, HI = 116, EX = 214, GX = 236, X0 = 150, X1 = 252, EYX = 320, EYY = 42;
   const green = t < 4.4, u = green ? t : t - 4.4, col = green ? WC.grn : WC.red;
   const reach = green ? LO - HI : (LO - HI) * 0.55;
   const A = Math.min(u < 0.3 ? u / 0.3 : 1, cl(((green ? 4.4 : 4.6) - u) / 0.4));
+  wArrow(16, 148, 68, WC.sub, 2, 7); wt('エネルギー', 8, 54, 15, WC.sub);
   wl(X0, HI, X1, HI, WC.ec, 4); wl(X0, LO, X1, LO, WC.ec, 4);
   wt('上の段', X0 - 8, HI, 15, WC.ec, 'right'); wt('いまの段', X0, LO + 18, 15, WC.ec);
   wx.fillStyle = WC.ink; wx.beginPath(); wx.moveTo(EYX - 21, EYY); wx.quadraticCurveTo(EYX, EYY - 17, EYX + 21, EYY); wx.quadraticCurveTo(EYX, EYY + 17, EYX - 21, EYY); wx.fill();
@@ -1049,10 +1059,33 @@ function wy2(t) {
     wx.globalAlpha = (1 - (u - 2.4) / 0.5) * A; wx.strokeStyle = col; wx.lineWidth = 3; wx.beginPath(); wx.arc(EYX, EYY, 24 + 16 * (u - 2.4), 0, 2 * Math.PI); wx.stroke(); wx.globalAlpha = 1;
   }
   if (u >= 1.0) {
-    wArrow(GX, LO, LO - reach * sm((u - 1.0) / 0.4), col, 2.5, 7, A, [6, 4]);
-    wt(green ? 'とどく' : 'とどかない', green ? X1 + 6 : GX - 10, LO - reach, 15, col, green ? 'left' : 'right', A * cl((u - 1.3) / 0.2));
+    const top = LO - reach * sm((u - 1.0) / 0.4), ta = A * cl((u - 1.5) / 0.2);
+    wx.globalAlpha = 0.3 * A; wx.fillStyle = col; wx.fillRect(GX - 6, top, 12, LO - top); wx.globalAlpha = 1;
+    wl(GX - 7, top, GX + 7, top, col, 3, null, A);
+    wt('粒の高さ', GX + 12, top + 18, 15, col, 'left', A * Math.min(cl((u - 1.2) / 0.15), cl((1.6 - u) / 0.15)));
+    if (green) { wl(X0, HI, X1, HI, col, 10, null, 0.3 * ta); wt('ぴったり', X1 + 6, HI, 15, col, 'left', ta); }
+    else { wl(GX, HI + 4, GX, top - 4, col, 1.5, [3, 3], ta); wt('足りない', GX - 12, (HI + top) / 2, 15, col, 'right', ta); }
   }
   wt(green ? '上がれた → 吸われる' : '上がれない → 目に届く', 150, 22, 17, col, 'center', A * cl((u - (green ? 1.6 : 2.1)) / 0.3));
+  wWave(up, ea, t);
+}
+// 色素の中の電子の波（両端の閉じた箱の中の波のたとえ）。上がっても場所は変わらず、山と谷が1つ増えて、せわしなく揺れる
+function wWave(up, a, t) {
+  const BX0 = 22, BX1 = 140, BY0 = 230, BY1 = 268, BM = (BY0 + BY1) / 2;
+  WS.wave = 2 + up;
+  wt('色素の中の電子', (BX0 + BX1) / 2, 218, 15, WC.ele, 'center');
+  wx.strokeStyle = WC.mt2; wx.lineWidth = 1.5; wx.strokeRect(BX0, BY0, BX1 - BX0, BY1 - BY0);
+  wl(BX0, BY0, BX0, BY1, WC.mt2, 4); wl(BX1, BY0, BX1, BY1, WC.mt2, 4);
+  if (a <= 0.02) return;
+  const amp = 14 * (0.82 + 0.18 * Math.sin(2 * Math.PI * (1 + up) * t)), pts = [];
+  for (let x = BX0 + 3; x <= BX1 - 3; x += 2) {
+    const q = (x - BX0 - 3) / (BX1 - BX0 - 6);
+    pts.push([x, BM - amp * ((1 - up) * Math.sin(2 * Math.PI * q) + up * Math.sin(3 * Math.PI * q))]);
+  }
+  wPoly([[BX0 + 3, BM], ...pts, [BX1 - 3, BM]], WC.ele, 0.22 * a);
+  wx.beginPath(); pts.forEach(([x, y], i) => (i ? wx.lineTo(x, y) : wx.moveTo(x, y)));
+  wx.lineJoin = 'round'; wx.strokeStyle = WC.ele; wx.globalAlpha = 0.25 * a; wx.lineWidth = 7; wx.stroke();
+  wx.globalAlpha = a; wx.lineWidth = 2.5; wx.stroke(); wx.globalAlpha = 1;
 }
 
 // ③ 光の粒で上がれる高さを 1 cm とすると、原子核の段はエベレストより、陽子の中の段は宇宙ステーションより高い
@@ -1105,7 +1138,7 @@ function wDraw(i, t) {
   const c = WYC[i]; if (!c || !c.width) return;
   wx = c.getContext('2d'); const k = c.width / WLW;
   wx.setTransform(k, 0, 0, k, 0, 0); wx.globalAlpha = 1; wx.setLineDash([]);
-  wx.fillStyle = WC.bg; wx.fillRect(0, 0, WLW, WLH);
+  wx.fillStyle = WC.bg; wx.fillRect(0, 0, WLW, WLH); wTx = [];
   WDRAW[i](t);
   if (RM.matches && WKEYS[i].length > 1) wt('タップで次へ ▶', 352, 258, 15, WC.sub, 'right');
 }
@@ -1145,7 +1178,7 @@ window.APPLE = {
   readGL,
   why: {
     draw: (i, t) => { WS.freeze = true; wDraw(i, t); },
-    state: () => ({ on: WS.on.slice(), t: WS.t.slice(), key: WS.key.slice(), frames: WS.frames, fontPx: wMin * Math.min(...WYC.map((c) => c.clientWidth / WLW)) }),
+    state: () => ({ on: WS.on.slice(), t: WS.t.slice(), key: WS.key.slice(), frames: WS.frames, fontPx: wMin * Math.min(...WYC.map((c) => c.clientWidth / WLW)), wave: WS.wave, texts: wTx.slice() }),
   },
 };
 }
